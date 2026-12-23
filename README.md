@@ -61,6 +61,21 @@ dotnet run --project src/WeldKit.Presentation/WeldKit.Presentation.csproj
 
 「焊接数据 → 从工艺卡收集」通过 `IProcessCardSource` 端口读取可选的外部 SQLite 库（`mbom` / `pressure_card_row` / `nozzle_card_row` 三张表）。独立部署时没有这些表，功能会给出提示且不影响其他操作；如需启用，把 `Sqlite.WeldingDbPath` 指向含这三张表的库，或自行实现 `IProcessCardSource` 接入其他数据源。
 
+## 相关项目（Related Work）
+
+GitHub 上尚无与 WeldKit 完全对标的项目——尤其是「中文承压设备标准 + 单机桌面 + 完整评定覆盖规则」这一组合。以下是几个相近方向的开源与商业软件，便于判断是否适用：
+
+| 项目 | 形态 / 技术栈 | 覆盖范围 | 与 WeldKit 的差异 |
+|---|---|---|---|
+| [nguyenhoang287/welding-management-system](https://github.com/nguyenhoang287/welding-management-system) | Rust + Dioxus 桌面 + PostgreSQL 17 | 焊工资格、WPS、焊口图、七阶段流转、NDT、QC 证据、ITP、XLSX 报表 | 功能最完整的开源桌面焊接质量系统，但面向国际/越南工程口径，不含 NB/T 47014 厚度覆盖与 TSG Z6002 八维判定；AGPL-3.0 |
+| [michaelchndra/e-wtr](https://github.com/michaelchndra/e-wtr) | Next.js + Prisma（Web） | 焊工 / WPS 台账、WTR 生命周期、NDT、缺陷跟踪 | 偏 EPCC 管道施工文档流，不做评定覆盖范围计算 |
+| [ashfordeOU/aero-agent-skills](https://github.com/ashfordeOU/aero-agent-skills/blob/main/skills/manufacturing-quality/special-processes/welding-qualification/SKILL.md) | Python 规则片段 | WPS/PQR 热输入、厚度覆盖、重评判定 | 按航空 AWS D17.1 / AS9100 口径，非承压设备标准 |
+| [Kosmoray/dayan-enterprise-ai-skills](https://github.com/Kosmoray/dayan-enterprise-ai-skills/blob/main/skills/dayan-ship-offshore-ndt-weld-log/SKILL.md) | 核查清单 | 海工 WPS/WPQR 与 NDT 齐套核查 | 按 ASME IX / AWS D1.1 / ISO 15614，非计算型规则库 |
+| [XiupingWu/welding-procedure-training-model](https://github.com/XiupingWu/welding-procedure-training-model) | Python 机器学习 | 焊接工艺参数预测 | 统计/预测模型，与 WeldKit 的确定性标准判定不是一类 |
+| Weldassistant（商业闭源） | Windows 桌面 | WPS/WPQR 管理、焊工资格（EN ISO 9606）、焊接成本计算 | 定位最接近，但走 EN/ISO 体系，不支持国内承压标准且需付费 |
+
+WeldKit 的侧重点是把 **NB/T 47014-2023 评定覆盖规则（表 5/6/15、附录 C~F）** 与 **TSG Z6002 焊工资格判定** 实现为可单测的纯领域代码，配合内置 WPS 模板生成与节点图命名规则，以 MIT 许可、单机零外部依赖的方式交付。
+
 ## 免责声明
 
 项目中的标准条款、分类表与计算规则仅供工程参考。**实际生产中的焊接工艺评定、焊工资格判定与工艺文件签发，应按现行有效标准及企业质量体系由具备资质的人员审核确认。** 软件按 MIT 许可证提供，不附带任何明示或默示担保。
