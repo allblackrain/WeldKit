@@ -1,0 +1,214 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Welding.WeldingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+      2026-11-19 布局重排：把「焊缝数据」与「焊接参数」两个输入区拆成独立弹窗。
+      2026-11-27（一）：内容抽成独立 UserControl，设计器可单独预览。
+      2026-11-27（二）：两个表单进一步改成独立 Window（与过程卡各输入窗一致）——
+      独立标题栏、可拖动缩放、模态、居中于主窗。本文件不再有遮罩层，
+      窗口实例与开关逻辑在后台（EnsureInputWindows / RunInputDialogs）。
+    -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <!-- 表单/表格样式抽到模块字典（2026-11-27）：两个输入弹窗已拆成独立 UserControl，
+                 它们各有自己的资源作用域，引用不到本文件的资源，所以统一放这里一起合并。 -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Welding/WeldingFormStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- ============================ 主界面 ============================ -->
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="180"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ① 标题 + 文件级操作 -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="焊接数据" FontSize="21" FontWeight="DemiBold"/>
+                    <TextBlock Text="按产品编号组织焊缝 → 推荐评定 → 生成焊工代号 → 保存 → 生成 WPS"
+                               FontSize="12" Foreground="#888" Margin="14,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <!-- 有未落库改动时点亮；保存/载入后熄灭（见 WeldingView.MarkDirty） -->
+                    <TextBlock x:Name="DirtyMark" Text="● 未保存" Foreground="#D9534F" FontSize="12"
+                               FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"
+                               Visibility="Collapsed"
+                               ToolTip="界面上的改动还没点「保存」，关闭窗口会丢失"/>
+                    <Button Content="载入" Style="{StaticResource WBtn}" Width="66" Click="Load_Click"
+                            ToolTip="按「产品编号」从本地库 WeldKit_Welding.db 读取该产品的焊接数据（产品信息 + 焊缝 + 焊接明细）"/>
+                    <Button Content="从工艺卡收集" Style="{StaticResource WBtn}" Width="104" Click="CollectFromCards_Click"
+                            ToolTip="从受压元件过程卡收 A 类、接管过程卡收 B/C/D 类、BOM 收附件（E）与换热管-管板（Ct）；已有编号跳过，收集后请核对再「保存」"/>
+                    <Button Content="保存" Style="{StaticResource WBtn}" Width="66" Click="Save_Click"
+                            ToolTip="按「产品编号」整单写入本地库，同一编号覆盖，不同编号互不干扰"/>
+                    <Button Content="帮助" Style="{StaticResource WBtn}" MinWidth="60" Click="Help_Click"/>
+                    <CheckBox x:Name="UseCustomWpsTemplateCheckBox" Content="套用受控表单"
+                              VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"
+                              ToolTip="勾选：选择企业受控 WPS 模板并原地写入；不勾选：用内置标准模板直接生成新工作簿"/>
+                    <Button Content="生成工艺卡..." Style="{StaticResource WBtn}" Width="110" Click="GenWps_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ② 录入流程条：两个弹窗入口提到顶部，按使用顺序排列 -->
+            <Border Grid.Row="1" Background="#F0F4F8" BorderBrush="#D4DEE8" BorderThickness="1"
+                    CornerRadius="3" Padding="10,8" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Border Background="#2E6DA4" CornerRadius="9" Width="20" Height="20" Margin="0,0,4,0">
+                            <TextBlock Text="1" Foreground="White" FontSize="11" FontWeight="DemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button Content="焊缝数据..." Style="{StaticResource WBtnEntry}" Click="OpenWeldDialog_Click"
+                                ToolTip="填焊缝编号 / 位置 / 尺寸 / 材质 / 检验 / 复合板 / 冲击要求"/>
+                        <TextBlock Text="→" FontSize="16" Foreground="#9AB" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                        <Border Background="#4A8CC4" CornerRadius="9" Width="20" Height="20" Margin="0,0,4,0">
+                            <TextBlock Text="2" Foreground="White" FontSize="11" FontWeight="DemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button Content="焊接参数..." Style="{StaticResource WBtnEntry}" Click="OpenParamDialog_Click"
+                                ToolTip="填层道 / 方法 / 焊材 / 电流电压速度 / 评定与焊工代号"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="6,0,12,0"
+                               FontSize="11" Foreground="#667" TextWrapping="Wrap"
+                               Text="窗口里点「添加数据并关闭」提交后回到列表；选中下方表格行会自动回填到对应窗口，改完再提交。"/>
+                </Grid>
+            </Border>
+
+            <!-- ③ 产品信息（节点图预览 2026-11-30 移到「焊缝数据」弹窗内）
+                 移走的理由：型式码本来就是随焊缝存的一列，在主界面上选完要"先提交焊缝、
+                 才有 _activeWeld 可挂"才能生效，顺序别扭；放进弹窗后是"编辑这条时顺手选"。
+                 顺带让产品信息四个字段能铺满整行（原先右侧让出 380 给预览）。 -->
+            <GroupBox Grid.Row="2" Header="产品信息（按产品编号保存，互不覆盖）" Style="{StaticResource WGroup}"
+                      Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- 四段按用途分宽度：编号 1.1 / 名称 1.8 / 图号 1.3 / 类别 1 -->
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="1.1*" MinWidth="130"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="1.8*" MinWidth="160"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="1.3*" MinWidth="140"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="1*" MinWidth="110"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="产品编号:" Style="{StaticResource WLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="ProductNumberBox" Style="{StaticResource WInput}"
+                             ToolTip="数据的归属标识。点上方「载入」按该编号读取已保存的焊接数据（库中无该编号时为空表，可直接录入）"/>
+                    <TextBlock Grid.Column="2" Text="产品名称:" Style="{StaticResource WLabel}"/>
+                    <TextBox Grid.Column="3" x:Name="ProductNameBox" Style="{StaticResource WInput}"/>
+                    <TextBlock Grid.Column="4" Text="图号:" Style="{StaticResource WLabel}"/>
+                    <TextBox Grid.Column="5" x:Name="DrawingNumberBox" Style="{StaticResource WInput}"/>
+                    <TextBlock Grid.Column="6" Text="容器类别:" Style="{StaticResource WLabel}"/>
+                    <TextBox Grid.Column="7" x:Name="VesselCategoryBox" Style="{StaticResource WInput}"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- ④ 表格工具条 + 两张表分页：一次只看一张，横向滚动只留在本页 -->
+            <Grid Grid.Row="3" Margin="0,0,0,6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 表格维护按钮（2026-11-29）：原来还有「＋ 新增焊缝 / ＋ 新增焊接参数」两颗，
+                     与顶部流程条的「焊缝数据... / 焊接参数...」是同一件事的两个入口 ——
+                     未选中行时两者逐行等价（都是空窗起录），留着只会让人猜区别，故删掉。
+                     现在录入只走顶部两个入口（未选中行=新建，选中行=编辑）和双击行。 -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+                    <TextBlock Text="表格操作：" VerticalAlignment="Center" Margin="0,0,8,0"
+                               FontSize="11" Foreground="#888"/>
+                    <Button Content="焊缝↑" Style="{StaticResource WBtnTool}" Click="MoveWeldUp_Click"/>
+                    <Button Content="焊缝↓" Style="{StaticResource WBtnTool}" Click="MoveWeldDown_Click"/>
+                    <Button Content="明细↑" Style="{StaticResource WBtnTool}" Click="MoveWeldingUp_Click"/>
+                    <Button Content="明细↓" Style="{StaticResource WBtnTool}" Click="MoveWeldingDown_Click"/>
+                    <Rectangle Width="1" Height="18" Fill="#DDD" Margin="4,0,8,0" VerticalAlignment="Center"/>
+                    <Button Content="复制明细" Style="{StaticResource WBtnTool}" Click="CopyWelding_Click"
+                            ToolTip="先选中焊缝行、再选中参数行，复制该行并插到它下面"/>
+                    <Button Content="删除选中" Style="{StaticResource WBtnTool}" Click="DeleteSelected_Click"
+                            ToolTip="删除表格中选中的行：明细优先，否则删除整条焊缝"/>
+                </StackPanel>
+
+                <TabControl Grid.Row="1">
+                <TabItem Header="焊缝列表（每条焊缝一行，20 列）">
+                    <DataGrid x:Name="WeldGrid" Style="{StaticResource WGrid}"
+                              SelectionChanged="WeldGrid_SelectionChanged"
+                              MouseDoubleClick="WeldGrid_MouseDoubleClick"
+                              PreviewMouseLeftButtonDown="WeldGrid_PreviewMouseLeftButtonDown"
+                              KeyDown="WeldGrid_KeyDown"
+                              ToolTip="双击某行打开「焊缝数据」窗编辑；点表格空白处或按 Esc 取消选中（取消后点「焊缝数据...」就是从零新建）">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="焊缝编号" Binding="{Binding WeldNo}" Width="90"/>
+                            <DataGridTextColumn Header="部件" Binding="{Binding Part}" Width="70"/>
+                            <DataGridTextColumn Header="直径" Binding="{Binding Diameter}" Width="70"/>
+                            <DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="70"/>
+                            <DataGridTextColumn Header="材质1" Binding="{Binding Material1}" Width="100"/>
+                            <DataGridTextColumn Header="材质2" Binding="{Binding Material2}" Width="100"/>
+                            <DataGridTextColumn Header="板厚1" Binding="{Binding PlateThickness1}" Width="70"/>
+                            <DataGridTextColumn Header="板厚2" Binding="{Binding PlateThickness2}" Width="70"/>
+                            <DataGridTextColumn Header="管壁厚" Binding="{Binding PipeThickness}" Width="70"/>
+                            <DataGridTextColumn Header="脚高" Binding="{Binding FootHeight}" Width="70"/>
+                            <DataGridTextColumn Header="管头数" Binding="{Binding TubeCount}" Width="70"/>
+                            <DataGridTextColumn Header="热处理" Binding="{Binding HeatTreatment}" Width="70"/>
+                            <DataGridTextColumn Header="RT" Binding="{Binding RT}" Width="90"/>
+                            <DataGridTextColumn Header="UT" Binding="{Binding UT}" Width="90"/>
+                            <DataGridTextColumn Header="MT" Binding="{Binding MT}" Width="80"/>
+                            <DataGridTextColumn Header="PT" Binding="{Binding PT}" Width="80"/>
+                            <DataGridTextColumn Header="隔离层" Binding="{Binding IsolationLayer}" Width="70"/>
+                            <DataGridTextColumn Header="耐蚀层" Binding="{Binding CorrosionLayer}" Width="70"/>
+                            <DataGridTextColumn Header="冲击" Binding="{Binding ImpactTest}" Width="60"/>
+                            <DataGridTextColumn Header="复合板" Binding="{Binding CladDisplay}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                <TabItem Header="焊接参数明细（每条焊道一行，21 列）">
+                    <DataGrid x:Name="WeldingGrid" Style="{StaticResource WGrid}"
+                              SelectionChanged="WeldingGrid_SelectionChanged"
+                              MouseDoubleClick="WeldingGrid_MouseDoubleClick"
+                              ToolTip="双击某行打开「焊接参数」窗编辑">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="焊缝" Binding="{Binding WeldNo}" Width="80"/>
+                            <DataGridTextColumn Header="层数" Binding="{Binding Layer}" Width="64"/>
+                            <DataGridTextColumn Header="道数" Binding="{Binding Pass}" Width="64"/>
+                            <DataGridTextColumn Header="焊接方法" Binding="{Binding Method}" Width="82"/>
+                            <DataGridTextColumn Header="焊接评定" Binding="{Binding PQRNo}" Width="120"/>
+                            <DataGridTextColumn Header="焊工代号" Binding="{Binding WelderCode}" Width="150"/>
+                            <DataGridTextColumn Header="焊材牌号" Binding="{Binding FillerBrand}" Width="100"/>
+                            <DataGridTextColumn Header="焊材规格" Binding="{Binding FillerSpec}" Width="76"/>
+                            <DataGridTextColumn Header="焊剂" Binding="{Binding FluxBrand}" Width="76"/>
+                            <DataGridTextColumn Header="电流下限" Binding="{Binding CurrentMin}" Width="78"/>
+                            <DataGridTextColumn Header="电流上限" Binding="{Binding CurrentMax}" Width="78"/>
+                            <DataGridTextColumn Header="电压下限" Binding="{Binding VoltageMin}" Width="78"/>
+                            <DataGridTextColumn Header="电压上限" Binding="{Binding VoltageMax}" Width="78"/>
+                            <DataGridTextColumn Header="速度下限" Binding="{Binding SpeedMin}" Width="78"/>
+                            <DataGridTextColumn Header="速度上限" Binding="{Binding SpeedMax}" Width="78"/>
+                            <DataGridTextColumn Header="钨极直径" Binding="{Binding TungstenDiameter}" Width="78"/>
+                            <DataGridTextColumn Header="保护气体" Binding="{Binding ShieldingGas}" Width="82"/>
+                            <DataGridTextColumn Header="气体流量" Binding="{Binding GasFlow}" Width="78"/>
+                            <DataGridTextColumn Header="电源极性" Binding="{Binding PowerPolarity}" Width="82"/>
+                            <DataGridTextColumn Header="基值下限" Binding="{Binding CurrentBaseMin}" Width="78"/>
+                            <DataGridTextColumn Header="基值上限" Binding="{Binding CurrentBaseMax}" Width="78"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+            <TextBlock Grid.Row="5" x:Name="StatusText" Margin="0,6,0,0" Foreground="#444"
+                       TextWrapping="Wrap" Text="就绪。"/>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,77 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.PqrProcessDetailDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="评定工艺参数（只读）" Width="1090" Height="640"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 复刻原 PqrProcessDetailDialog（只读三级下钻：①焊接方法 →②填充金属 →③焊接参数） -->
+    <DockPanel Margin="15,12,15,12">
+        <Button DockPanel.Dock="Bottom" Content="关闭" Width="100" Height="34" Margin="0,12,0,0"
+                HorizontalAlignment="Right" Style="{StaticResource PrimaryBtn}"
+                IsCancel="True" Click="BtnClose_Click"/>
+
+        <TextBlock x:Name="lblEmpty" DockPanel.Dock="Bottom" Foreground="#C80000"
+                   Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+        <TextBlock x:Name="lblInfo" DockPanel.Dock="Top" FontWeight="Bold" Foreground="#005AA0"
+                   TextWrapping="Wrap" Height="44"/>
+
+        <TextBlock x:Name="lblSec1" DockPanel.Dock="Top" Height="20" Foreground="#3C3C3C" FontWeight="Bold"
+                   Text="① 焊接方法（选择要查看的焊接方法）"/>
+
+        <DataGrid x:Name="dgvMethods" DockPanel.Dock="Top" Height="100" Style="{StaticResource QmsGrid}"
+                  SelectionChanged="DgvMethods_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="焊接方法" Binding="{Binding Key}" Width="260"/>
+                <DataGridTextColumn Header="焊道数" Binding="{Binding PassCount}" Width="120"/>
+                <DataGridTextColumn Header="填充金属数" Binding="{Binding FillerCount}" Width="120"/>
+                <!-- 内部列：分组键（原版 colMKey，界面上隐藏） -->
+                <DataGridTextColumn Header="_key" Binding="{Binding Key}" Visibility="Collapsed"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="lblSec2" DockPanel.Dock="Top" Height="20" Margin="0,8,0,0" Foreground="#3C3C3C"
+                   FontWeight="Bold" Text="② 填充金属"/>
+
+        <DataGrid x:Name="dgvFillers" DockPanel.Dock="Top" Height="110" Style="{StaticResource QmsGrid}"
+                  SelectionChanged="DgvFillers_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="填充金属牌号" Binding="{Binding Key}" Width="240"/>
+                <DataGridTextColumn Header="分类代号" Binding="{Binding Classification}" Width="140"/>
+                <DataGridTextColumn Header="规格(mm)" Binding="{Binding Diameters}" Width="180"/>
+                <DataGridTextColumn Header="焊道数" Binding="{Binding PassCount}" Width="120"/>
+                <!-- 内部列：分组键（原版 colFKey，界面上隐藏） -->
+                <DataGridTextColumn Header="_key" Binding="{Binding Key}" Visibility="Collapsed"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="lblSec3" DockPanel.Dock="Top" Height="20" Margin="0,8,0,0" Foreground="#3C3C3C"
+                   FontWeight="Bold" Text="③ 焊接参数"/>
+
+        <DataGrid x:Name="dgvParams" Style="{StaticResource QmsGrid}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="焊层" Binding="{Binding WeldLayer}" Width="60"/>
+                <DataGridTextColumn Header="焊道" Binding="{Binding WeldPass}" Width="60"/>
+                <DataGridTextColumn Header="电源种类及极性" Binding="{Binding CurrentType}" Width="130"/>
+                <DataGridTextColumn Header="电流(A)" Binding="{Binding Current}" Width="70"/>
+                <DataGridTextColumn Header="电压(V)" Binding="{Binding Voltage}" Width="70"/>
+                <DataGridTextColumn Header="速度(mm/min)" Binding="{Binding Speed}" Width="100"/>
+                <DataGridTextColumn Header="热输入(kJ/cm)" Binding="{Binding HeatInput}" Width="100"/>
+                <DataGridTextColumn Header="焊材规格(mm)" Binding="{Binding FillerDiameter}" Width="100"/>
+                <DataGridTextColumn Header="钨极类型" Binding="{Binding TungstenType}" Width="90"/>
+                <DataGridTextColumn Header="钨极直径(mm)" Binding="{Binding TungstenDiameter}" Width="100"/>
+                <DataGridTextColumn Header="喷嘴直径(mm)" Binding="{Binding NozzleDiameter}" Width="100"/>
+                <DataGridTextColumn Header="熔滴过渡" Binding="{Binding MetalTransferMode}" Width="90"/>
+                <DataGridTextColumn Header="干伸长度(mm)" Binding="{Binding ContactTipToWorkDistance}" Width="110"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

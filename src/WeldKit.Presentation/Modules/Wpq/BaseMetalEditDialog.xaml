@@ -1,0 +1,61 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.BaseMetalEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑母材" Width="520" Height="470"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 母材牌号编辑（2026-11-06 拆表后）：
+         类别/组别 不再手敲两串代码，改成从「分类分组」里选 —— 那才是它们的唯一来源。
+         牌号行本身只存 group_id，类别/组别是查出来的。 -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="130"/>
+            <ColumnDefinition Width="330"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="材料牌号/钢号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtGrade" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="分类分组:" Style="{StaticResource FormLabel}"/>
+        <Grid Grid.Row="1" Grid.Column="1">
+            <ComboBox x:Name="cmbGroup" Style="{StaticResource FormCombo}" SelectionChanged="CmbGroup_SelectionChanged"
+                      ToolTip="类别号 + 组别号。列表里没有想要的组？先到「分类分组」页新增。"/>
+            <!-- 新增时下拉没有默认项，空白框会让人以为它坏了；给一句占位提示 -->
+            <TextBlock x:Name="lblGroupHint" Text="请选择分类分组"
+                       IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0"
+                       FontSize="12" Foreground="#9AA0A6"/>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="材料标准:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtStandard" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="UNS代号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtUns" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="抗拉强度下限 MPa:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtTensile" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="备注:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtRemarks" Style="{StaticResource FormInput}"/>
+
+        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,14,0,0">
+            <Button Content="确定" Width="100" Height="35" Style="{StaticResource PrimaryBtn}" Click="BtnOk_Click"/>
+            <Button Content="取消" Width="100" Height="35" Margin="30,0,0,0" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

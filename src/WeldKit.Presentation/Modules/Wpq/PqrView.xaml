@@ -1,0 +1,85 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.PqrView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 复刻原 PqrForm：Padding 15 + 白底 + 标题 + 工具栏（搜索框 + 8 按钮）+ 数据表（双击行进入编辑） -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="📄 焊接工艺评定台账（PQR / 附录E 管与管板 / 附录F 螺柱焊）— NB/T 47014-2023" Margin="0,0,0,8"/>
+
+            <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                <Grid Width="250" VerticalAlignment="Center">
+                    <TextBox x:Name="txtSearch" Style="{StaticResource FormInput}" Height="34"
+                             KeyDown="TxtSearch_KeyDown"/>
+                    <TextBlock x:Name="txtSearchHint" Text="搜索PQR编号/母材牌号..."
+                               Margin="6,0,0,0" VerticalAlignment="Center"
+                               Foreground="#9AA0A6" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=txtSearch}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <Button Content="🔍 搜索" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnSearch}" Click="SearchData_Click"/>
+                <Button Content="➕ 新建评定" Width="120" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnAdd}" Click="AddRecord_Click"
+                        ToolTip="直接打开评定表单：接头类型（对接/角接/堆焊）在表单里选；换热管-管板勾「换热管与管板评定」"/>
+                <Button Content="👁 查看" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnView}" Click="ViewRecord_Click"/>
+                <Button Content="✏️ 编辑" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnEdit}" Click="EditRecord_Click"/>
+                <Button Content="✅ 评定合格" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnQualify}" Click="QualifyRecord_Click"/>
+                <Button Content="📄 生成报告" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnReport}" Click="GenerateReport_Click"/>
+                <Button Content="🗑 删除" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnDelete}" Click="DeleteRecord_Click"/>
+                <Button Content="🔄 刷新" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnRefresh}" Click="Refresh_Click"/>
+            </WrapPanel>
+
+            <!-- 列头/列宽按原版 FormatColumns() 逐条对应；三类记录共用同一组列名（见仓储 GetLedger 的语义说明） -->
+            <DataGrid x:Name="dgv" Style="{StaticResource QmsGrid}" MouseDoubleClick="Dgv_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding rec_id}" Width="45" Visibility="Collapsed"/>
+                    <DataGridTextColumn Header="评定类型" Binding="{Binding type_label}" Width="130"/>
+                    <DataGridTextColumn Header="评定编号" Binding="{Binding pqr_no}" Width="110"/>
+                    <DataGridTextColumn Header="pWPS编号" Binding="{Binding pwps_no}" Width="95"/>
+                    <DataGridTextColumn Header="焊接日期" Binding="{Binding welding_date}" Width="90"/>
+                    <DataGridTextColumn Header="焊工" Binding="{Binding welder_name}" Width="65"/>
+                    <DataGridTextColumn Header="焊接方法" Binding="{Binding welding_method_name}" Width="110"/>
+                    <DataGridTextColumn Header="接头类型" Binding="{Binding joint_type}" Width="70"/>
+                    <DataGridTextColumn Header="变体/试件类别" Binding="{Binding sub_type}" Width="100"/>
+                    <DataGridTextColumn Header="母材1/管板/底板" Binding="{Binding base1}" Width="115"/>
+                    <DataGridTextColumn Header="母材2/换热管/螺柱" Binding="{Binding base2}" Width="115"/>
+                    <DataGridTextColumn Header="母材厚/板厚(mm)" Binding="{Binding base_thickness}" Width="105"/>
+                    <DataGridTextColumn Header="焊缝厚/管壁厚(mm)" Binding="{Binding weld_thickness}" Width="115"/>
+                    <DataGridTextColumn Header="孔桥宽度(mm)" Binding="{Binding bridge_width}" Width="95"/>
+                    <DataGridTextColumn Header="评定结果" Binding="{Binding result}" Width="70"/>
+                    <DataGridTextColumn Header="批准日期" Binding="{Binding approval_date}" Width="90"/>
+                    <!-- 隐藏：记录来源（pqr/tts/stud），双击/编辑/删除按它分派 -->
+                    <DataGridTextColumn Header="rec_src" Binding="{Binding rec_src}" Width="0" Visibility="Collapsed"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,1189 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.PqrEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WeldKit.Presentation.Modules.Wpq"
+        Title="新建焊接工艺评定报告 (PQR)" Width="920" Height="760"
+        MinWidth="880" MinHeight="620"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 按表G.2 全字段 + 附录C/D + 第7章分区录入。
+         2026-11-05 起按分区拆成 6 个标签页：一页到底时整表约 2000px、要滚四屏，录一次评定
+         来回翻很费劲。标签页只做搬运 —— 每个分区仍是一整块，不重排字段、不合并栏目。
+         底部按钮固定在窗口底、不随页内滚动——翻到哪一页都能直接点保存。 -->
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <Button Content="保存" Width="120" Height="40" Style="{StaticResource PrimaryBtn}"
+                    IsDefault="True" Click="BtnOk_Click"/>
+            <Button Content="取消" Width="120" Height="40" Margin="30,0,0,0" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+
+        <TabControl x:Name="mainTabs" Background="White" BorderThickness="0" Padding="0">
+            <TabItem Header="基本信息">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 基本信息 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,0,0,4">
+                            <TextBlock Text="基本信息" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="PQR编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtPqrNo" Width="200" HorizontalAlignment="Left"
+                             Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Text="关联pWPS编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtPwpsNo" Width="200" HorizontalAlignment="Left"
+                             Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Text="焊工姓名:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtWelderName" Width="200" HorizontalAlignment="Left"
+                             Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="3" Text="焊工编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtWelderIdNo" Width="200" HorizontalAlignment="Left"
+                             Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+
+                        <!-- ==================== 签字栏（表G.2）====================
+                     2026-11-09 从「检验结果」页移到此处：签字属于文件头信息。
+                     四环节各有人名 + 日期；批准留空时台账「评定合格」才自动补
+                     「系统管理员」+ 当前日期（手填优先）。 -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="签字栏" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 2026-11-09：四环节按「人名 + 日期」并排成 4 行 × 2 列。
+                             原来 8 行单列 264px、右侧 545px 全空，现在 132px。
+                             用 Grid 列而非设计器拖出的固定 Margin —— 窗口可缩放，像素偏移会错位。
+                             只改 Grid 行列，控件名不变，SaveData/LoadData 与冒烟测试都不受影响。 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="编制人:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtPreparedBy" Width="200"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="编制日期:" Style="{StaticResource FormLabel}"/>
+                            <DatePicker Grid.Row="0" Grid.Column="3" x:Name="dpPreparedDate" Width="200" Height="27"
+                                        HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                                        FontFamily="Microsoft YaHei UI" FontSize="12"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="审核人:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtReviewedBy" Width="200"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="审核日期:" Style="{StaticResource FormLabel}"/>
+                            <DatePicker Grid.Row="1" Grid.Column="3" x:Name="dpReviewDate" Width="200" Height="27"
+                                        HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                                        FontFamily="Microsoft YaHei UI" FontSize="12"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="批准人:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtApprovedBy" Width="200"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="批准日期:" Style="{StaticResource FormLabel}"/>
+                            <DatePicker Grid.Row="2" Grid.Column="3" x:Name="dpApprovalDate" Width="200" Height="27"
+                                        HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                                        FontFamily="Microsoft YaHei UI" FontSize="12"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="第三方检验:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtThirdPartyInspector" Width="200"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="第三方检验日期:" Style="{StaticResource FormLabel}"/>
+                            <DatePicker Grid.Row="3" Grid.Column="3" x:Name="dpThirdPartyInspectionDate" Width="200" Height="27"
+                                        HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                                        FontFamily="Microsoft YaHei UI" FontSize="12"/>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="方法与接头">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 焊接方法及接头 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="焊接方法及接头" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="28"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <!-- 焊接方法由下方“工艺参数（按焊层/焊道）”子表自动汇总，不再手工单选 -->
+                            <TextBlock Grid.Row="0" Text="焊接方法:" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="lblMethodSummary" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Foreground="#005AA0" FontWeight="Bold"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lblSetSummary" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Foreground="#78788C" FontSize="11"/>
+                            <!-- 机动化程度归在「焊接方法」下（表G.2 焊接方法栏的最后一格）。
+                         2026-11-17 起改为只读汇总：每条工艺参数行各自录机动化程度，
+                         表头汇总去重后用 + 连接（手工+机动），与焊接方法汇总同一口径。 -->
+                            <TextBlock Grid.Row="2" Text="机动化程度:" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="lblMechSummary" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Foreground="#005AA0" FontWeight="Bold"/>
+                            <TextBlock Grid.Row="3" Text="接头类型:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="cmbJointType" Width="200" HorizontalAlignment="Left"
+                              Style="{StaticResource FormCombo}" SelectionChanged="CmbJointType_SelectionChanged"/>
+                            <!-- 附录E 标识：不是接头类型，是"这条评定评的是不是换热管-管板"，所以紧跟在接头类型之后。
+                         勾上后接头类型锁定「角接」，并展开表G.2 之外的专区（接头尺寸/管孔/焊脚/金相）。
+                         与 pWPS 侧 chkTubeSheet 完全对称。 -->
+                            <CheckBox Grid.Row="4" Grid.Column="1" x:Name="chkTubeSheet"
+                              Content="换热管与管板评定（附录E，接头为角接）" HorizontalAlignment="Left"
+                              VerticalAlignment="Center" Style="{StaticResource FormCheck}"
+                              Checked="ChkTubeSheet_Changed" Unchecked="ChkTubeSheet_Changed"/>
+                            <TextBlock Grid.Row="5" Text="接头变体:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="5" Grid.Column="1" x:Name="cmbJointVariant" Width="200" HorizontalAlignment="Left"
+                              Style="{StaticResource FormCombo}" SelectionChanged="CmbJointVariant_SelectionChanged"/>
+                            <!-- 坡口形式：表5 J-01「改变坡口形式」判定依据；可编辑下拉，写法不同也能归一后比较。
+                         2026-11-05 补上漏掉的文字标签（此前只有控件没有「坡口形式:」）。 -->
+                            <TextBlock Grid.Row="6" Text="坡口形式:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="6" Grid.Column="1" x:Name="cmbGrooveType" Width="200" HorizontalAlignment="Left"
+                              IsEditable="True" Style="{StaticResource FormCombo}"/>
+                            <!-- 钝边 2026-11-05 按用户要求去掉：表5 判「改变坡口形式」只看形式本身，
+                         钝边在附录E 里由坡口深度替代，两处并存反而容易只填一个 -->
+                            <TextBlock Grid.Row="7" Text="坡口角度(°):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="7" Grid.Column="1" x:Name="txtGrooveAngle" Width="80"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+                        <!-- 附录E 的三项接头尺寸（坡口深度/孔桥/焊脚高度）2026-11-06 移入下方附录E 专区：
+                     它们和焊脚检验、金相检验是同一批"接头尺寸"数据，分散在坡口形式下方
+                     与专区两处，一个要滚两屏、一个看着像两套东西。 -->
+
+                        <!-- 衬垫（表5 SMAW 重要因素）—— 第6章对接/角接专属，选堆焊时整块折叠 -->
+                        <Grid x:Name="pnlBacking" Height="33">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="衬垫:" Style="{StaticResource FormLabel}"/>
+                            <CheckBox Grid.Column="1" x:Name="chkBacking" Content="有衬垫" VerticalAlignment="Center"
+                              Margin="0,0,24,0" Style="{StaticResource FormCheck}"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <TextBlock Text="衬垫材料:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBox x:Name="txtBackingMaterial" Width="220" Style="{StaticResource FormInput}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- ==================== 接头简图 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="接头简图" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <local:SketchPicker x:Name="sketchPicker"/>
+
+                        <!-- ==================== 附录C 带堆焊隔离层的对接焊缝 ==================== -->
+                        <!-- 2026-11-13：隔离层焊接方法 / 填充金属 / 热输入、后续焊缝热输入 四个录入项已删除。
+                             隔离层只留厚度与 PWHT；后续焊缝沿用上方主表的焊接方法与填充金属。 -->
+                        <Border x:Name="pnlButtering" Background="#FAF7EE" BorderBrush="#D8C79A" BorderThickness="1"
+                        Padding="12,8,12,10" Margin="0,12,0,0" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="带堆焊隔离层的对接焊缝（附录C）—— 作为第6章对接焊缝的一种特殊情况"
+                                   FontSize="14" FontWeight="Bold" Foreground="#965A00" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="33"/>
+                                        <RowDefinition Height="33"/>
+                                        <RowDefinition Height="33"/>
+                                        <RowDefinition Height="33"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="隔离层厚度 δc(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtButteringThickness" Width="100"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                                    <CheckBox Grid.Row="1" Grid.Column="1" x:Name="chkButteringPwht" Content="隔离层堆焊后进行PWHT"
+                                      HorizontalAlignment="Left" Style="{StaticResource FormCheck}"/>
+                                    <TextBlock Grid.Row="2" Text="隔离层PWHT温度(℃):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtButteringPwhtTemp" Width="120" MaxLength="20" ToolTip="可填 620、620±20 或 600~640 这样的原文"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                                    <TextBlock Grid.Row="3" Text="隔离层PWHT保温(h):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtButteringPwhtHold" Width="100"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+
+                        <!-- ==================== 附录E 换热管-管板（表G.2 之外的栏目） ==================== -->
+                        <!-- 母材（管板=母材1、换热管=母材2）、管子规格、坡口角度/钝边、预热道间、位置方向道数、
+                     焊工日期、VT/PT 都在上面的通用分区里录；这里只放表G.2 没有的东西，
+                     与 pWPS 侧 pwps_tube_sheet 同一条口径（同一事实不在两处录）。 -->
+                        <Border x:Name="pnlTsHeader" Background="#E6F0FA" Height="28" Margin="0,12,0,4" Visibility="Collapsed">
+                            <TextBlock Text="附录E 换热管-管板专属（接头尺寸）"
+                               Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid x:Name="pnlTubeSheet" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 试件类别 (E.2)：2026-11-27 增加。原先按「本厂固定用模拟组件」不落库，
+                                 台账那列是硬造的常量；用户要求留余地，将来可用角焊缝/对接焊缝试件。
+                                 默认「模拟组件」，与存量数据的显示保持一致。 -->
+                            <TextBlock Grid.Row="0" Text="试件类别:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="cmbTsCouponType"
+                                      Width="170" HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+
+                            <!-- 接头尺寸（表G.2 没有的三项）：坡口深度 E.5.1.1 d)、孔桥 B E.5.3、焊脚高度 l E.5.1.1 c)。
+                                 2026-11-12 删除「焊脚尺寸检验 / 外观检验(缺陷) / 外观尺寸 / 金相检验」四行：
+                                 本厂入库的评定都是合格评定，逐项检验结论没有入库价值，
+                                 判定真正要用的只有这三项接头尺寸。详情留在纸质报告里。 -->
+                            <TextBlock Grid.Row="1" Text="接头尺寸:" Style="{StaticResource FormLabel}"/>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                                <TextBlock Text="坡口深度" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBox x:Name="txtTsGrooveDepth" Width="80" Style="{StaticResource FormInput}"/>
+                                <TextBlock Text="孔桥宽度B" VerticalAlignment="Center" Margin="16,0,4,0"/>
+                                <TextBox x:Name="txtTsBridgeWidth" Width="80" Style="{StaticResource FormInput}"
+                                 LostFocus="Input_AffectsTsRange_LostFocus"/>
+                                <TextBlock Text="焊脚高度l" VerticalAlignment="Center" Margin="16,0,4,0"/>
+                                <TextBox x:Name="txtTsWeldHeightL" Width="80" Style="{StaticResource FormInput}"/>
+                            </StackPanel>
+
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="母材与填充金属">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 母材 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="母材" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 母材1 / 母材2 —— 与 pWPS 表单同构：牌号 / 标准 / 厚度 / 管外径 / 管壁厚 / 其他。
+                     2026-11-05 用户要求逐格录（原先是单框「规格」再解析 φ25×2.5）：
+                     板件只填厚度；管件填外径+壁厚，厚度留空也行（保存时用壁厚兜底评定厚度）。
+                     附录E 下母材1 = 换热管、母材2 = 管板，只换标签不换控件。 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" x:Name="pnlBm1">
+                                <TextBlock x:Name="lblBM1Header" Text="母材1" FontWeight="Bold"
+                                   Foreground="#005AA0" Margin="0,0,0,2"/>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="lblBM1Caption" Text="牌号:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBaseMetal1" Style="{StaticResource FormInput}"
+                                     TextChanged="TxtBaseMetal1_TextChanged"/>
+                                </Grid>
+                                <TextBlock x:Name="lblBM1Kind" FontSize="11" Foreground="#005AA0"
+                                   Margin="92,1,0,2" TextWrapping="Wrap"/>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="标准:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM1Standard" Style="{StaticResource FormInput}"
+                                     ToolTip="按牌号自动带出，可手改（表G.2 要求写具体标准号与年号）"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="厚度(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM1Thickness" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}" ToolTip="板件填此处；管件可留空，按管壁厚兜底"
+                                     LostFocus="Input_AffectsTsRange_LostFocus"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="管外径(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM1OD" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="管壁厚(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM1WT" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}"
+                                     LostFocus="Input_AffectsTsRange_LostFocus"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="其他:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM1Other" Style="{StaticResource FormInput}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- 母材2 第6章对接/角接专属（堆焊只有基层一个母材），选堆焊时整块折叠 -->
+                            <StackPanel Grid.Column="2" x:Name="pnlBm2">
+                                <TextBlock x:Name="lblBM2Header" Text="母材2" FontWeight="Bold"
+                                   Foreground="#005AA0" Margin="0,0,0,2"/>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="lblBM2Caption" Text="牌号:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBaseMetal2" Style="{StaticResource FormInput}"
+                                     TextChanged="TxtBaseMetal2_TextChanged"/>
+                                </Grid>
+                                <TextBlock x:Name="lblBM2Kind" FontSize="11" Foreground="#005AA0"
+                                   Margin="92,1,0,2" TextWrapping="Wrap"/>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="标准:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM2Standard" Style="{StaticResource FormInput}"
+                                     ToolTip="按牌号自动带出，可手改（表G.2 要求写具体标准号与年号）"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="厚度(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM2Thickness" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}" ToolTip="板件填此处；管件可留空，按管壁厚兜底"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="管外径(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM2OD" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="管壁厚(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM2WT" Width="100" HorizontalAlignment="Left"
+                                     Style="{StaticResource FormInput}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="其他:" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Column="1" x:Name="txtBM2Other" Style="{StaticResource FormInput}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+
+                        <!-- ==================== 附录D 不锈钢-钢复合板 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="不锈钢-钢复合板（附录D）" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 2026-11-13：复合板勾上后**母材2 就是覆层板**（用户定）。
+                             覆层牌号/标准/类别/组别/厚度 T1 一律填上面「母材2（覆层板）」那一栏，
+                             这里只留 D.2 独有的三项 —— 原先同一块覆层有两处录入，只填一处时
+                             判定读到空值，报出"覆层不覆盖"的假结论。 -->
+                        <TextBlock x:Name="lblCladHint" Text="覆层信息（牌号 / 标准 / 厚度 T1）请填上方「母材2（覆层板）」；这里只填 D.2 专属项。"
+                                   Foreground="#78788C" FontSize="11" Margin="0,6,0,2" TextWrapping="Wrap"/>
+                        <Grid x:Name="pnlClad">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
+                                <CheckBox x:Name="chkCladPlate" Content="以不锈钢-钢复合板制备试件（D.2.1）"
+                                          Style="{StaticResource FormCheck}"
+                                          Checked="ChkCladPlate_Changed" Unchecked="ChkCladPlate_Changed"/>
+                                <CheckBox x:Name="chkCladStrength" Content="覆层参与强度计算" Margin="24,0,0,0"
+                                          IsEnabled="False" Style="{StaticResource FormCheck}"
+                                          ToolTip="勾选 = D.2 覆层厚度参与设计强度计算；不勾 = D.3 覆层不参与（默认，拉伸试样除掉覆层）"/>
+                            </StackPanel>
+                            <!-- 覆层焊缝金属厚度不再单独录（2026-11-17）：就是母材2 的覆层厚度 T1；这里只剩 D.2.3 a) 的 b -->
+                            <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="215"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="覆层焊缝金属评定最小厚度b(mm):" Style="{StaticResource FormLabel}"/>
+                                <TextBox Grid.Column="1" x:Name="txtCladWeldMin" Width="100"
+                                         HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            </Grid>
+                            <TextBlock Grid.Row="2" Text="焊接顺序(D.2.3):" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="cmbWeldOrder" Width="200" HorizontalAlignment="Left"
+                                      Style="{StaticResource FormCombo}" SelectionChanged="CmbWeldOrder_SelectionChanged"/>
+                        </Grid>
+
+
+                        <!-- ==================== 填充金属 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="填充金属" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <!-- 六项与表G.2 填充金属栏逐格对应；默认由下方工艺参数子表首行带出
+                         手填优先 —— 子表里逐道录的是同一种焊材时，这里改一处即可。
+                         2026-11-17：「型号」改为标准型号(E5015)，另存 standard_model；
+                         原 txtFillerType 收的是焊条/焊丝，标签同步改成「类型」。 -->
+                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="lblFillerSummary" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Foreground="#78788C" FontSize="11"/>
+                            <TextBlock Grid.Row="1" Text="焊材分组代号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtFillerClass" Width="220"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Text="标准:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtFillerStandard" Width="300"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"
+                             ToolTip="该牌号的全部标准（按牌号表里「标准型号」明细的录入顺序，用「、」拼接）"/>
+                            <TextBlock Grid.Row="3" Text="类型(焊条/焊丝):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtFillerType" Width="220"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="4" Text="型号(标准型号):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtFillerStandardModel" Width="220"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"
+                             ToolTip="如 E5015 / E7015；多个按牌号表明细顺序用「、」拼接"/>
+                            <TextBlock Grid.Row="5" Text="牌号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtFillerGrade" Width="220"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="6" Text="填充金属规格:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="6" Grid.Column="1" x:Name="txtFillerSpec" Width="140"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"
+                             ToolTip="按焊材质证原文填：焊条/焊丝写 φ4.0、φ1.2，焊带写 50×0.4"/>
+                            <TextBlock Grid.Row="7" Text="其他:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="7" Grid.Column="1" x:Name="txtFillerOther" Width="300"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                        </Grid>
+                        <!-- 2026-11-09：焊缝金属厚度不再单独录入，保存时按试件自动取值：
+                             母材1 有效厚度（复合板即基层厚度）。2026-11-13 删了「试件堆焊层厚度」，
+                             堆焊不再自动带出 t，堆焊层厚度改到「适用范围」页按焊接方法填。 -->
+                        <TextBlock Text="焊缝金属厚度按母材1 有效厚度自动带出（复合板即基层厚度），见「适用范围」页只读显示；堆焊按方法填。"
+                                   Foreground="#78788C" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+
+
+                        <!-- ==================== 第7章 耐蚀堆焊专区 ==================== -->
+                        <!-- 2026-11-13 用户要求删除：试件形式 / 堆焊层数 / 堆焊层宽度 / 试件堆焊层厚度 /
+                             有堆焊用附加填充金属 / 侧弯结果与开口缺陷 / 化学成分分析报告编号 / 耐蚀性能 /
+                             填充金属体积、送粉、粉粒度、金属粉、等离子气、丝功率、磁场、电弧、喷嘴、送丝部位。
+                             堆焊层厚度改到「适用范围」页按焊接方法填；这里只留 7.3.2 的评定最小厚度。 -->
+                        <Border x:Name="pnlSurfacing" Background="#F0F8F4" BorderBrush="#8FBFAA" BorderThickness="1"
+                        Padding="12,8,12,10" Margin="0,12,0,0" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="耐蚀堆焊（第7章）—— 堆焊层评定最小厚度按 7.3.2"
+                                   FontSize="14" FontWeight="Bold" Foreground="#006E50" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="175"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="33"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="堆焊层评定最小厚度(mm):" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtSurfMinThickness" Width="100"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="热处理位置">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 预热及后热 / 焊后热处理 ====================
+                     2026-11-05 拆成两节：预热/道间/后热是焊接过程中的温度，
+                     PWHT 是焊完以后的热处理，混在一节里"PWHT类别"排在"道间温度"下面容易被当成一道工序。 -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="预热及后热" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="最小预热温度(℃):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtPreheat" Width="100"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Text="最大道间温度(℃):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtInterpass" Width="100"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Text="后热温度(℃):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtPostheatTemp" Width="100"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="3" Text="后热保温时间(h):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtPostheatHold" Width="100"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="焊后热处理" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="PWHT类别:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="cmbPwhtCategory" Width="300" IsEditable="True"
+                              HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="1" Text="PWHT温度(℃):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtPwhtTemp" Width="120" MaxLength="20" ToolTip="可填 620、620±20 或 600~640 这样的原文"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Text="PWHT保温时间(h):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtPwhtHoldTime" Width="100"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+
+                        <!-- ==================== 焊接位置 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="焊接位置" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="对接焊缝位置:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="cmbButtPosition" Width="150" IsEditable="True"
+                              HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                            <!-- 角接位置单独一栏（2026-11-04 与 pWPS 对齐）：pqr 本来就有 butt_/fillet_ 两列，
+                         以前表单只写 butt，导致角接评定的 fillet_weld_position 恒为空，
+                         表5 位置因素只能靠 fallback 读到值——"碰巧对"，不是"记对了"。 -->
+                            <TextBlock Grid.Row="1" Text="角焊缝位置:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="cmbFilletPosition" Width="150" IsEditable="True"
+                              HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="2" Text="焊接方向:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="cmbDirection" Width="150" IsEditable="True"
+                              HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                        </Grid>
+
+                        <!-- 2026-11-05 重排：弯曲类型并入下方「试验结果」的弯曲试验一行，机动化程度上移到
+                     「焊接方法及接头」，冲击试验改为由冲击试验结果有无自动推导；这块只剩两条
+                     真正影响厚度范围的"评定条件"，随堆焊折叠（第7章不按表6/表7/表8 算）。 -->
+
+
+                        <!-- ==================== 保护气体 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="保护气体(实测值)" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 2026-11-09：3 类气体（保护气 / 尾部保护气 / 背面保护气）各「种类-配比-流量」，
+                             由 9 行单列压成 3 行 × 6 列（每行一类，标签+控件成对）。
+                             标签列 Auto 自适应、控件列 * 均分，窗口缩放时不会像固定 Margin 那样错位。
+                             原「拖尾」按标准（表5 G-05）统称「尾部」，与 pWPS / 报告口径一致；9 个 x:Name 一个没变。 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="保护气体种类:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="txtShieldingGas" IsEditable="True"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="保护气混合比:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="3" x:Name="txtShieldingGasMix"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="保护气流量(L/min):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="5" x:Name="txtShieldingGasFlow"
+                                     HorizontalAlignment="Stretch" Margin="0,0,0,0" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="尾部保护气种类:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="txtTailingGasType" IsEditable="True"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="尾部保护气配比:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="3" x:Name="txtTailingGasMix"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="4" Text="尾部保护气流量(L/min):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="5" x:Name="txtTailingGasFlow"
+                                     HorizontalAlignment="Stretch" Margin="0,0,0,0" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="背面保护气种类:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="txtBackingGasType" IsEditable="True"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="背面保护气配比:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="3" x:Name="txtBackingGasMix"
+                                     HorizontalAlignment="Stretch" Margin="0,0,10,0" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="4" Text="背面保护气流量(L/min):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="5" x:Name="txtBackingGasFlow"
+                                     HorizontalAlignment="Stretch" Margin="0,0,0,0" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="技术措施">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 技术措施 ====================
+                     表G.2 技术措施栏。2026-11-04 补：pqr 表一直有这 9 列，判定也一直在读
+                     （表5 的 T08/T09 读 IsSinglePassPerSide / SingleWireMode，表15 读 IsWeaving/WeavingParams），
+                     但表单从来没暴露过 —— 结果是 IsSinglePassPerSide 恒 NULL（表5 恒「待确认」）、
+                     SingleWireMode 只能二选一（焊条焊被记成单丝）、摆动焊永远判成"无摆动"。
+                     2026-11-12 后 SingleWireMode 改文本，焊条焊可留空。
+                     与 pWPS 表单同一批栏目、同一顺序。 -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="技术措施" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 2026-11-09：技术措施 13 个控件由 12 行单列压成 7 行 4 列（每行两组「标签 + 控件」），
+                             给下方焊接工艺参数表格腾出约 140px。标签列 Auto、控件列 * 均分；
+                             控件名与类型都不变，SaveData / LoadData 与冒烟测试按名字取控件，不受影响。
+                             删掉单道焊那行用固定 Margin 定位的提示文字，信息已在 TextBox 的 ToolTip 里。 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox Grid.Row="0" Grid.Column="1" x:Name="chkWeaving"
+                                      Content="摆动焊（不勾选 = 不摆动焊）" Style="{StaticResource FormCheck}"
+                                      VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="摆动参数:" Style="{StaticResource FormLabel}"/>
+                            <StackPanel Grid.Row="0" Grid.Column="3" Orientation="Horizontal">
+                                <TextBox x:Name="txtWeavingParams" Width="170" Style="{StaticResource FormInput}"/>
+                                <TextBlock Text="（摆幅/频率/停留）" Foreground="#78788C" FontSize="11"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="焊前清理和层间清理:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtCleaning" Width="240"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="背面清根方法:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="3" x:Name="txtBackGouging" Width="160"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="单道焊或多道焊/每面:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtSinglePass" Width="140"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"
+                                     ToolTip="填「单道焊」或「多道焊」。留空 = 未记录（判定转「待确认」）"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="导电嘴至工件距离(mm):" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtContactTip" Width="100"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="换热管与管板连接方式:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="4" Grid.Column="1" x:Name="cmbTubeConnection" Width="200" IsEditable="True"
+                                      HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="换热管与管板清理方式:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="4" Grid.Column="3" x:Name="txtTubeCleaning" Width="240"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="5" Grid.Column="2" Text="衬套形状与尺寸:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="5" Grid.Column="3" x:Name="txtInsertShape" Width="240"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="其他措施:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="6" Grid.Column="1" x:Name="txtOtherMeasures" Width="260"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <!-- 2026-11-12：单丝焊/多丝焊由勾选框改文本框（焊条焊两者都不是，留空表示不涉及）。 -->
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="单丝焊或多丝焊:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="3" x:Name="txtSingleWire" Width="140"
+                                     HorizontalAlignment="Left" Style="{StaticResource FormInput}"
+                                     ToolTip="填「单丝焊」或「多丝焊」。焊条电弧焊两者都不是，留空即可（表5 T-09 转「待确认」）"/>
+                            <CheckBox Grid.Row="3" Grid.Column="3" x:Name="chkPeening" Content="锤击焊缝"
+                                      Style="{StaticResource FormCheck}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <CheckBox Grid.Row="5" Grid.Column="1" x:Name="chkMetalInsert" Content="预置金属衬套"
+                                      Style="{StaticResource FormCheck}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Grid>
+
+
+                        <!-- ==================== 焊接工艺参数（按焊层/焊道，支持多方法/多焊材） ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="焊接工艺参数（按焊层/焊道，支持多方法/多焊材）"
+                               Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                                                <!-- 2026-11-09：QmsGrid 表头 38px + 行最小高 32px，Height=250 时可见 (250-38)/32 ≈ 6.6 行，满足「最少显示 6 行」；原先 140px 只有约 3 行。 -->
+                        <DataGrid x:Name="dgvProcess" Style="{StaticResource QmsGrid}" Height="250">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="焊层" Binding="{Binding WeldLayer}" Width="60"/>
+                                <DataGridTextColumn Header="焊道" Binding="{Binding WeldPass}" Width="60"/>
+                                <DataGridTextColumn Header="焊接方法" Binding="{Binding WeldingMethodName}" Width="130"/>
+                                <DataGridTextColumn Header="机动化程度" Binding="{Binding MechanizationLevel}" Width="90"/>
+                                <DataGridTextColumn Header="填充金属" Binding="{Binding FillerMetalGrade}" Width="110"/>
+                                <DataGridTextColumn Header="电源种类及极性" Binding="{Binding CurrentType}" Width="130"/>
+                                <DataGridTextColumn Header="电流(A)" Binding="{Binding Current}" Width="80"/>
+                                <DataGridTextColumn Header="电流基值(A)" Binding="{Binding BaseCurrent}" Width="95"/>
+                                <DataGridTextColumn Header="电压(V)" Binding="{Binding Voltage}" Width="80"/>
+                                <DataGridTextColumn Header="速度(mm/min)" Binding="{Binding Speed}" Width="100"/>
+                                <DataGridTextColumn Header="热输入(kJ/cm)" Binding="{Binding HeatInput}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="添加工艺参数" Width="120" Height="30" Style="{StaticResource PrimaryBtn}"
+                            Click="AddProcess_Click"/>
+                            <Button Content="编辑" Width="90" Height="30" Margin="10,0,0,0" Style="{StaticResource BtnEdit}"
+                            Click="EditProcess_Click"/>
+                            <Button Content="删除" Width="90" Height="30" Margin="10,0,0,0" Style="{StaticResource BtnDelete}"
+                            Click="DelProcess_Click"/>
+                            <Button Content="复制选中行" Width="110" Height="30" Margin="10,0,0,0" Style="{StaticResource ToolBtn}"
+                            Click="CopyProcess_Click"
+                            ToolTip="整行复制（含电流/电压/速度等），焊层等再按需修改——多层参数相近时常用来省录入"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="检验结果">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <!-- ==================== 试验报告编号（表G.2 试验结果栏） ====================
+                     2026-11-12 简化：公司入库的评定都是合格评定，结论不必存；
+                     逐件试样的数值/日期也不入库，详情留在纸质/PDF 报告里。
+                     这里只记**试验报告编号**，作为回查依据。
+                     无损检测只记结论（见下）。 -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="试验报告编号" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="拉伸试验报告编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtTensile" Style="{StaticResource FormInput}"/>
+                            <!-- 弯曲类型（横向/纵向）决定表6 还是表7 的厚度覆盖差别，属于「评定条件」，
+                         已移到「适用范围」页；这里只留报告编号。 -->
+                            <TextBlock Grid.Row="1" Text="弯曲试验报告编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtBendResult" Style="{StaticResource FormInput}"/>
+                            <!-- 「规定进行冲击试验」不再单独勾选：填了报告编号即视为规定进行（6.1.5.2 的母材厚度下限修正），
+                         空着就是不规定 —— 少一次点击，也不会出现"勾了却没做过"的自相矛盾。 -->
+                            <TextBlock Grid.Row="2" Text="冲击试验报告编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtImpact" Style="{StaticResource FormInput}"
+                             ToolTip="留空 = 未规定进行冲击试验；填了编号表示做过，母材厚度下限按 6.1.5.2 修正"/>
+                            <TextBlock Grid.Row="3" Text="金相试验报告编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtMacroTest" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="4" Text="金相检验报告编号:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtMicroTest" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+                        <!-- ==================== 无损检测结果 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="无损检测结果" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="VT外观检查:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtVt" Width="150"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="1" Text="PT渗透检测:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtPt" Width="150"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="2" Text="MT磁粉检测:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtMt" Width="150"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="3" Text="UT超声检测:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtUt" Width="150"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <TextBlock Grid.Row="4" Text="RT射线检测:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtRt" Width="150"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                        </Grid>
+
+
+                        <!-- ==================== 评定结果 ==================== -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,12,0,4">
+                            <TextBlock Text="评定结果" Style="{StaticResource SectionTitle}" Foreground="#0050A0"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="33"/>
+                                <RowDefinition Height="33"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="评定结果:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="cmbResult" Width="150"
+                              HorizontalAlignment="Left" Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Row="1" Text="备注:" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtRemarks" Width="400"
+                             HorizontalAlignment="Left" Style="{StaticResource FormInput}"/>
+                            <!-- 签字栏（编制/审核/批准/第三方检验）2026-11-09 移到「基本信息」页，
+                         签字属于文件头信息，不该埋在检验结果页末尾。 -->
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- ==================== 适用范围（2026-11-06 新增，与「新建 pWPS」同一套逻辑） ====================
+                 评定条件 + 每种焊接方法的厚度覆盖范围。这些不是工艺参数，而是"按哪条规则算范围"的开关：
+                 弯曲类型决定横向（表6）/纵向（表7）；冲击影响母材厚度下限（6.1.5.2）；
+                 13mm 焊道把上限收紧为 1.1T（表9 序号1）；表8 情形放开上限（6.1.5.3）。
+                 范围本身仍由选定的焊缝金属厚度算出，保存为合格时重算并落库。 -->
+            <TabItem Header="适用范围">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8">
+                        <Border Background="#E6F0FA" Height="28" Margin="0,0,0,4">
+                            <TextBlock Text="评定条件（决定表6/表7 算出的厚度范围）" FontWeight="Bold" FontSize="13"
+                                       Foreground="#0050A0" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid Margin="0,3,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="弯曲试验类型:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Column="1" x:Name="cmbBendType" Width="120"
+                                      Style="{StaticResource FormCombo}"/>
+                            <TextBlock Grid.Column="2" Text="横向弯曲→表6；纵向弯曲→表7"
+                                       Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </Grid>
+                        <CheckBox x:Name="chkHasImpact" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                  Content="规定进行冲击试验（母材厚度下限按 6.1.5.2 收紧）"
+                                  Style="{StaticResource FormCheck}"/>
+                        <CheckBox x:Name="chkPassOver13mm" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                  Content="有焊道厚度&gt;13mm（母材厚度上限收紧为 1.1T）"
+                                  Style="{StaticResource FormCheck}"/>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="表8 情形:" Style="{StaticResource FormLabel}"/>
+                            <ComboBox Grid.Column="1" x:Name="cmbTable8Case" Width="320"
+                                      Style="{StaticResource FormCombo}"/>
+                        </Grid>
+
+                        <!-- ========== 每种焊接方法的厚度覆盖范围 ==========
+                             一行 = 一种焊接方法 + 一种填充金属类别。与 pWPS 同一套结构与算法：
+                             给该方法的焊缝金属厚度，按表6/表7 算出。2026-11-13 起范围可手改
+                             （pqr_method_range.range_manual），手改行保存与重算都跳过。 -->
+                        <TextBlock Text="每种焊接方法的厚度覆盖范围（单位 mm）" FontWeight="Bold" FontSize="13"
+                                   Foreground="#0050A0" Background="#E6F0FA" Padding="8,4" Margin="0,14,0,4"/>
+                        <!-- 2026-11-13：范围由「一个格子里写 3 ~ 30」拆成上下限两个格子（用户要求）。
+                             「母材」= 焊件母材厚度，「焊缝」= 焊件焊缝金属厚度。 -->
+                        <DataGrid x:Name="dgvMethodRange" Style="{StaticResource QmsGrid}" Height="140">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="焊接方法" Binding="{Binding Method}" Width="90"/>
+                                <DataGridTextColumn Header="填充金属类别" Binding="{Binding FillerClass}" Width="95"/>
+                                <DataGridTextColumn Header="层别" Binding="{Binding LayerSide}" Width="55"/>
+                                <DataGridTextColumn Header="焊缝金属厚度" Binding="{Binding WeldThickness}" Width="110"/>
+                                <DataGridTextColumn Header="母材下限" Binding="{Binding BaseMin}" Width="80"/>
+                                <DataGridTextColumn Header="母材上限" Binding="{Binding BaseMax}" Width="80"/>
+                                <DataGridTextColumn Header="焊缝下限" Binding="{Binding WeldMin}" Width="80"/>
+                                <DataGridTextColumn Header="焊缝上限" Binding="{Binding WeldMax}" Width="80"/>
+                                <DataGridTextColumn Header="来源" Binding="{Binding Source}" Width="50"/>
+                                <DataGridTextColumn Header="备注" Binding="{Binding Remarks}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="添加方法范围" Width="120" Height="30" Style="{StaticResource PrimaryBtn}"
+                                    Click="BtnAddMethodRange_Click"/>
+                            <Button Content="编辑" Width="90" Height="30" Margin="10,0,0,0" Style="{StaticResource BtnEdit}"
+                                    Click="BtnEditMethodRange_Click"/>
+                            <Button Content="删除" Width="90" Height="30" Margin="10,0,0,0" Style="{StaticResource BtnDelete}"
+                                    Click="BtnDelMethodRange_Click"/>
+                            <Button Content="从工艺参数带入方法" Width="160" Height="30" Margin="10,0,0,0" Style="{StaticResource ToolBtn}"
+                                    Click="BtnSyncMethodRange_Click"/>
+                            <Button Content="按评定条件重算" Width="140" Height="30" Margin="10,0,0,0" Style="{StaticResource ToolBtn}"
+                                    Background="#2E8B57" Foreground="White" BorderThickness="0"
+                                    Click="BtnCalcThicknessRange_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="范围 = 该行焊缝金属厚度 + 母材厚度 + 上面的评定条件，依表6/表7 算出。「编辑」里可把上下限改成手工值（该行「来源」变手改，保存与重算都不再覆盖它；改焊缝金属厚度或层别会退回自动值）。复合板基层、覆层各占一行（层别选对）；堆焊按第7章表16 只算基层下限。"
+                                   Foreground="#78788C" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                        <!-- ========== 厚度适用范围 ==========
+                             2026-11-06 由只读结论改为**可手填**；2026-11-08 起只留母材厚度范围，
+                             四格 = 对接/角接 各 2 个（母材上下限），标题与 pWPS 统一；留空或 0 = 不限。
+                             焊缝金属厚度范围不再在界面填写（仍由表6/表7 算好写入库，供覆盖查询展示与堆焊 7.3.2 兜底）。
+                             角接组依据 6.1.5.5 默认全空 = 不限；手改过记 manual=1，
+                             「评定合格」时不再按标准重算覆盖。
+                             2026-11-09 起按接头情形整组替换：复合板/堆焊时隐藏对接角接，
+                             改显示基层/覆层或母材(基层)，三组都可手填（见 RefreshQualRangeMode）。 -->
+                        <Border Background="#E6F0FA" Height="28" Margin="0,16,0,4">
+                            <TextBlock Text="厚度适用范围"
+                                       FontWeight="Bold" FontSize="13"
+                                       Foreground="#0050A0" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- 2026-11-09：汇总区按接头情形「整组替换」（用户定：复合板/堆焊时隐藏对接角接，
+                             显示对应行，且可修改）。普通 = 对接/角接；附录D 复合板 = 基层/覆层；
+                             第7章 堆焊 = 母材(基层)。三组都手填，保存时按当前情形写回已有库列：
+                             基层/母材 → qualified_base_metal_*，覆层 → qualified_clad_thickness_*，
+                             角接 → qualified_fillet_base_metal_*。不新增列，普通组控件名一个没变。 -->
+                        <StackPanel x:Name="pnlQualRange">
+                            <StackPanel x:Name="pnlQualNormal">
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="82"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="对接焊缝:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="母材" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtQrButtMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" TextChanged="QualRange_TextChanged" ToolTip="下限；空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtQrButtMax" Style="{StaticResource FormInput}"
+                                             TextChanged="QualRange_TextChanged" ToolTip="上限；空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="82"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="角焊缝:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="母材" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtQrFilletMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" TextChanged="QualRange_TextChanged"
+                                             ToolTip="6.1.5.5：角焊缝焊件厚度不限，默认留空"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtQrFilletMax" Style="{StaticResource FormInput}"
+                                             TextChanged="QualRange_TextChanged"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+                            <!-- 附录D 不锈钢-钢复合板：基层 / 覆层各自的母材厚度范围，都可手填 -->
+                            <StackPanel x:Name="pnlQualClad" Visibility="Collapsed">
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="基层母材:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="厚度" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtQrCladBaseMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" TextChanged="QualRange_TextChanged" ToolTip="附录D D.2.2：母材1 厚度即基层厚度，按表6/表7 算；留空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtQrCladBaseMax" Style="{StaticResource FormInput}"
+                                             TextChanged="QualRange_TextChanged" ToolTip="上限；空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="覆层母材:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="厚度" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtQrCladLayerMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" TextChanged="QualRange_TextChanged" ToolTip="附录D D.2.2：按覆层厚度 T1 与评定条件算；留空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtQrCladLayerMax" Style="{StaticResource FormInput}"
+                                             TextChanged="QualRange_TextChanged" ToolTip="上限；空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+                            <!-- 第7章 耐蚀堆焊：表16 只给母材(基层)厚度下限，上限不限 -->
+                            <StackPanel x:Name="pnlQualSurf" Visibility="Collapsed">
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="母材(基层):" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="厚度" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtQrSurfBaseMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" TextChanged="QualRange_TextChanged" ToolTip="第7章 表16：基层只设下限，取 min(T,25)；空或 0 = 不限"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtQrSurfBaseMax" Style="{StaticResource FormInput}"
+                                             TextChanged="QualRange_TextChanged" ToolTip="上限；表16 上限不限，留空即可"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+                            <!-- 附录E 换热管-管板：适用范围按 E.5.1.2/E.5.1.3 由换热管壁厚与孔桥宽度算，
+                                 不套表6/表7。2026-11-11 由「方法与接头」页的附录E 专区移到本页；
+                                 勾选「换热管与管板评定」时显示，同时隐藏对接/角接、复合板、堆焊三组。 -->
+                            <StackPanel x:Name="pnlQualTubeSheet" Visibility="Collapsed">
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="换热管壁厚:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="范围" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtTsQualMin" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" IsReadOnly="True" Background="#F0F0F0" IsTabStop="False"
+                                             ToolTip="E.5.1.2：由母材1（换热管）壁厚自动算"/>
+                                    <TextBlock Grid.Column="3" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                                    <TextBox Grid.Column="4" x:Name="txtTsQualMax" Style="{StaticResource FormInput}"
+                                             IsReadOnly="True" Background="#F0F0F0" IsTabStop="False"
+                                             ToolTip="上限；空 = 不限"/>
+                                    <TextBlock Grid.Column="5" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="孔桥宽度:" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="≤" VerticalAlignment="Center" Foreground="#4B5563"/>
+                                    <TextBox Grid.Column="2" x:Name="txtTsQualBridge" Style="{StaticResource FormInput}"
+                                             Margin="6,0,0,0" IsReadOnly="True" Background="#F0F0F0" IsTabStop="False"
+                                             ToolTip="E.5.1.3：适用范围上限 = 1.1 × 试件孔桥宽度 B"/>
+                                    <TextBlock Grid.Column="3" Text="mm" VerticalAlignment="Center"
+                                               Foreground="#78788C" Margin="6,0,0,0"/>
+                                </Grid>
+                                <TextBlock x:Name="lblTsQualHint" Text="（按 E.5.1 自动计算，只读）"
+                                           FontSize="11" Foreground="#7A869A" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="按评定条件重算" Width="140" Height="28" Style="{StaticResource ToolBtn}"
+                                    Click="BtnCalcQualRange_Click"/>
+                            <TextBlock x:Name="lblQualHint" Margin="12,0,0,0" FontSize="11" Foreground="#7A869A"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="760"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

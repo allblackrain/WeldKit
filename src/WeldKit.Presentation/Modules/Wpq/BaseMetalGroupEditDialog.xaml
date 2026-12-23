@@ -1,0 +1,47 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.BaseMetalGroupEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑分类分组" Width="620" Height="320"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="110"/>
+            <ColumnDefinition Width="450"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="类别号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtCategory" Style="{StaticResource FormInput}"
+                 ToolTip="如 Fe-1、Fe-8、Al-1、Ti-1、Cu-1、Ni-1、Zr-3"/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="组别号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtGroup" Style="{StaticResource FormInput}"
+                 ToolTip="如 Fe-1-1、Fe-8-1；该类别没有细分时留空，保存为「—」"/>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="备注:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtRemarks" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0" FontSize="11"
+                   Foreground="#7A869A" TextWrapping="Wrap"
+                   Text="类别/组别决定 6.1.2 覆盖判定；同一「类别+组别」只能有一行。非铁基没有组别细分时组别号记「—」。"/>
+
+        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,14,0,0">
+            <Button Content="确定" Width="100" Height="35" Style="{StaticResource PrimaryBtn}" Click="BtnOk_Click"/>
+            <Button Content="取消" Width="100" Height="35" Margin="30,0,0,0" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

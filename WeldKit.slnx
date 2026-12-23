@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WeldKit.Domain/WeldKit.Domain.csproj" />
+    <Project Path="src/WeldKit.Application/WeldKit.Application.csproj" />
+    <Project Path="src/WeldKit.Infrastructure/WeldKit.Infrastructure.csproj" />
+    <Project Path="src/WeldKit.Presentation/WeldKit.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WeldKit.Tests/WeldKit.Tests.csproj" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/焊接节点图命名规则.md" />
+  </Folder>
+</Solution>

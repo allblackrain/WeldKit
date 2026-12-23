@@ -1,0 +1,140 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.FillerMetalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 填充金属管理：2026-11-06 把原来两个独立页面（「填充金属」+「牌号别名」）并成一页两标签。
+         理由：两张表是一层上的两件事 —— 类别是标准表2~表4 的分类代号，别名是「商业牌号 → 分类代号」
+         的翻译表；录 PQR/pWPS 时解析牌号走的是别名表，别名表里填的分类代号又必须在这张类别表里存在。
+         分两个导航项时人对不上号（改分类代号要跑另一页去看，录别名时也看不到有哪些代号可选）。
+
+         2026-11-06 用户调整：①「牌号别名」改名「填充金属牌号表」；② 牌号表标签**排到前面** ——
+         录牌号是日常操作（录 PQR/pWPS 时现填），看类别目录是查资料，前者更常用就放前面。 -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="🔧 填充金属管理 (NB/T 47014-2023 表2~表4)" Margin="0,0,0,8"/>
+
+            <TabControl x:Name="mainTabs" Background="White" BorderThickness="0">
+                <!-- ==================== 填充金属牌号表（filler_metal_grades） ==================== -->
+                <TabItem Header="填充金属牌号表">
+                    <DockPanel Margin="0,8,0,0">
+                        <Border DockPanel.Dock="Top" MinHeight="46">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBox x:Name="txtGradeSearch" Width="280" Height="30" VerticalContentAlignment="Center"
+                                         FontFamily="Microsoft YaHei UI" FontSize="13" Padding="4,0"
+                                         ToolTip="输入牌号/型号/分类代号/类型搜索..." KeyDown="TxtGradeSearch_KeyDown"/>
+                                <Button Content="搜索" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnSearch}"
+                                        Click="BtnGradeSearch_Click"/>
+                                <Button Content="新增" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnAdd}"
+                                        Click="BtnGradeAdd_Click"/>
+                                <Button Content="编辑" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnEdit}"
+                                        Click="BtnGradeEdit_Click"/>
+                                <Button Content="删除" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnDelete}"
+                                        Click="BtnGradeDelete_Click"/>
+                                <Button Content="刷新" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnRefresh}"
+                                        Click="BtnGradeRefresh_Click"/>
+                            </WrapPanel>
+                        </Border>
+
+                        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,6" FontSize="11" Foreground="#7A869A"
+                                   TextWrapping="Wrap"
+                                   Text="录入 PQR/pWPS 时，牌号框只认这张表：填 J507 就查这里拿分类代号。分类代号从「填充金属类别」页的下拉里选 —— 两处对不上号，6.1.3 覆盖判定就算不出来。&#10;商业牌号可以留空：厂内不少焊材只有标准型号（GB/T 5117 E5015），留空后在「标准型号」页填上型号即可，录入时填型号一样能解析到本行。&#10;牌号编辑框下方是两个平级标签页：「标准型号」（标准 / 标准型号，如 J507 = GB/T 5117 E5015 与 AWS A5.1 E7015）与「冲击条件」（试验温度 / 冲击功，如 -20℃/47J 与 -46℃/27J）——冲击条件属于熔敷金属本身，不挂在某个型号下。"/>
+
+                        <DataGrid x:Name="dgvGrade" Style="{StaticResource QmsGrid}" MouseDoubleClick="DgvGrade_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="50" Visibility="Collapsed"/>
+                                <!-- 绑 grade_display 而不是 grade：商业牌号允许为空（只有标准型号的焊材），
+                                     直接绑 grade 会让这类记录整行空白。兜底顺序 牌号 → 第一个标准型号 → 分类代号 -->
+                                <DataGridTextColumn Header="商业牌号 / 标准型号" Binding="{Binding grade_display}" Width="170">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="ToolTip" Value="{Binding grade_display}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <!-- 2026-11-16：标准/标准型号/冲击条件改成两张子表的聚合展示列
+                                     （一个牌号可有多条明细），列名与聚合口径见 MaterialRepository.GradeListSelect。
+                                     多条明细时一行放不下 → 加 ToolTip 看全（用户反馈过"显示不全"） -->
+                                <DataGridTextColumn Header="标准 / 标准型号" Binding="{Binding model_display}" Width="250">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="ToolTip" Value="{Binding model_display}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="分类代号" Binding="{Binding classification_code}" Width="120"/>
+                                <DataGridTextColumn Header="类型" Binding="{Binding filler_type}" Width="100"/>
+                                <DataGridTextColumn Header="药皮类型" Binding="{Binding coating_type}" Width="90"/>
+                                <DataGridTextColumn Header="焊剂制造" Binding="{Binding flux_method}" Width="90"/>
+                                <DataGridTextColumn Header="冲击条件(温度/KV2)" Binding="{Binding impact_display}" Width="200">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="ToolTip" Value="{Binding impact_display}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="备注" Binding="{Binding remarks}" Width="160"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- ==================== 填充金属类别（filler_metal_categories） ==================== -->
+                <TabItem Header="填充金属类别">
+                    <DockPanel Margin="0,8,0,0">
+                        <Border DockPanel.Dock="Top" MinHeight="46">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBox x:Name="txtSearch" Width="250" Height="30" VerticalContentAlignment="Center"
+                                         FontFamily="Microsoft YaHei UI" FontSize="13" Padding="4,0"
+                                         ToolTip="输入分类代号/类型/标准/分类依据搜索..." KeyDown="TxtSearch_KeyDown"/>
+                                <Button Content="搜索" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnSearch}"
+                                        Click="BtnSearch_Click"/>
+                                <Button Content="新增" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnAdd}"
+                                        Click="BtnAdd_Click"/>
+                                <Button Content="编辑" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnEdit}"
+                                        Click="BtnEdit_Click"/>
+                                <Button Content="删除" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnDelete}"
+                                        Click="BtnDelete_Click"/>
+                                <Button Content="刷新" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnRefresh}"
+                                        Click="BtnRefresh_Click"/>
+                            </WrapPanel>
+                        </Border>
+
+                        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,6" FontSize="11" Foreground="#7A869A"
+                                   TextWrapping="Wrap"
+                                   Text="一行 = 一个分类代号（FeT-1-2、FeS-1-2、FeMSG-1-1…），不是具体牌号。具体商业牌号在「填充金属牌号表」标签页维护：牌号 → 这里某一行的分类代号。"/>
+
+                        <DataGrid x:Name="dgv" Style="{StaticResource QmsGrid}" MouseDoubleClick="Dgv_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="50"/>
+                                <DataGridTextColumn Header="分类代号" Binding="{Binding classification_code}" Width="110"/>
+                                <DataGridTextColumn Header="类型" Binding="{Binding filler_type}" Width="100"/>
+                                <DataGridTextColumn Header="标准" Binding="{Binding standard}" Width="150"/>
+                                <DataGridTextColumn Header="σb下限(MPa)" Binding="{Binding tensile_strength_min}" Width="100"/>
+                                <DataGridTextColumn Header="适用母材类别" Binding="{Binding applicable_base_metal_category}" Width="100"/>
+                                <DataGridTextColumn Header="分类依据" Binding="{Binding classification_basis}" Width="220"/>
+                                <!-- 「冲击功」「备注」两列 2026-11-06 随表字段一起删：85 行全空，
+                                     冲击功属牌号级、在「填充金属牌号表」标签页（2026-11-16 起在牌号的「冲击条件」页） -->
+                                <!-- 原版隐藏的残留列（is_active/created_at/updated_at）；
+                                     原来的「型号(grade)」列 2026-11-06 随表字段一起删了 —— 表里根本没这一列 -->
+                                <DataGridTextColumn Header="启用" Binding="{Binding is_active}" Visibility="Collapsed"/>
+                                <DataGridTextColumn Header="创建时间" Binding="{Binding created_at}" Visibility="Collapsed"/>
+                                <DataGridTextColumn Header="更新时间" Binding="{Binding updated_at}" Visibility="Collapsed"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </Border>
+</UserControl>

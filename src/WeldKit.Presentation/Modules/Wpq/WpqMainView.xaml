@@ -1,0 +1,47 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.WpqMainView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- 顶部标题条（原 pnlHeader：#1E1E32，标题 16pt Bold 白字） -->
+        <Border DockPanel.Dock="Top" Height="58" Background="#1E1E32">
+            <TextBlock Text="NB/T 47014-2023 承压设备焊接工艺评定管理系统"
+                       Foreground="White" FontFamily="Microsoft YaHei UI" FontSize="20"
+                       FontWeight="Bold" VerticalAlignment="Center" Margin="20,0,0,0"/>
+        </Border>
+
+        <!-- 底部状态栏（原 statusStrip：运行状态 + 版本/标准号） -->
+        <Border DockPanel.Dock="Bottom" Height="24" Background="#F0F0F5" BorderBrush="#DDD" BorderThickness="0,1,0,0">
+            <Grid>
+                <TextBlock x:Name="lblStatus" Text="就绪" Margin="10,0,0,0"
+                           VerticalAlignment="Center" FontFamily="Microsoft YaHei UI" FontSize="11"
+                           Foreground="#444"/>
+                <TextBlock Text="v1.0  |  NB/T 47014-2023" HorizontalAlignment="Right" Margin="0,0,10,0"
+                           VerticalAlignment="Center" FontFamily="Microsoft YaHei UI" FontSize="11"
+                           Foreground="#666"/>
+            </Grid>
+        </Border>
+
+        <!-- 左侧导航（原 pnlNav：#323246；字号放大后同步加宽，保证 11 项文字完整显示） -->
+        <Border DockPanel.Dock="Left" Width="210" Background="#323246">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="pnlNav"/>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 右侧内容区（原 pnlContent：白底 Dock=Fill） -->
+        <Border Background="White">
+            <ContentControl x:Name="pnlContent"/>
+        </Border>
+    </DockPanel>
+</UserControl>

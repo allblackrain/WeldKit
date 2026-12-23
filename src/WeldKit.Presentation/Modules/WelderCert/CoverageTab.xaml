@@ -1,0 +1,41 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.WelderCert.CoverageTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/WelderCert/WelderCertStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 复刻原 MainForm 的「📖 覆盖规则速查」Tab：panelCoverageMain → tabCoverageInner 五个子页 -->
+    <Border Background="White" Padding="10">
+        <TabControl x:Name="tabCoverageInner" FontFamily="Microsoft YaHei UI" FontSize="12"
+                    Background="White" BorderThickness="0">
+
+            <TabItem Header="位置覆盖">
+                <TextBox x:Name="txtCovPosition" Style="{StaticResource WcReadOnlyText}" Margin="4"/>
+            </TabItem>
+
+            <TabItem Header="材料覆盖">
+                <TextBox x:Name="txtCovMaterial" Style="{StaticResource WcReadOnlyText}" Margin="4"/>
+            </TabItem>
+
+            <TabItem Header="厚度覆盖">
+                <TextBox x:Name="txtCovThickness" Style="{StaticResource WcReadOnlyText}" Margin="4"/>
+            </TabItem>
+
+            <TabItem Header="外径覆盖">
+                <TextBox x:Name="txtCovDiameter" Style="{StaticResource WcReadOnlyText}" Margin="4"/>
+            </TabItem>
+
+            <TabItem Header="堆焊覆盖">
+                <TextBox x:Name="txtCovStack" Style="{StaticResource WcReadOnlyText}" Margin="4"/>
+            </TabItem>
+        </TabControl>
+    </Border>
+</UserControl>

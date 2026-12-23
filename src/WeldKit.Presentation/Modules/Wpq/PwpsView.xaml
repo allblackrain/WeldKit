@@ -1,0 +1,72 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.PwpsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 复刻原 PwpsForm：Padding 15 + 白底 + 顶部标题 + 工具栏 + 数据表（双击行进入编辑） -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="📝 预焊接工艺规程 (pWPS) 管理 — NB/T 47014-2023 表G.1" Margin="0,0,0,10"/>
+
+            <!-- 工具栏：搜索框 + 搜索/新建/查看/生成报告/刷新 -->
+            <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                <Grid Width="250" VerticalAlignment="Center">
+                    <TextBox x:Name="txtSearch" Style="{StaticResource FormInput}" KeyDown="TxtSearch_KeyDown"/>
+                    <TextBlock Text="搜索pWPS编号/母材牌号..." IsHitTestVisible="False"
+                               VerticalAlignment="Center" Margin="6,0,0,0" Foreground="#9AA0A6" FontSize="12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text.Length, ElementName=txtSearch}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <Button Content="🔍 搜索" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnSearch}" Click="BtnSearch_Click"/>
+                <Button Content="➕ 新建pWPS" Width="120" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnAdd}" Click="BtnAdd_Click"/>
+                <Button Content="👁 查看" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnView}" Click="BtnView_Click"/>
+                <Button Content="🗑 删除" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnDelete}" Click="BtnDelete_Click"/>
+                <Button Content="📄 生成报告" Width="120" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnReport}" Click="BtnReport_Click"/>
+                <Button Content="🔄 刷新" Width="110" Height="34" Margin="10,0,0,0"
+                        Style="{StaticResource BtnRefresh}" Click="BtnRefresh_Click"/>
+            </WrapPanel>
+
+            <!-- 列头/列宽按原版 FormatColumns() 逐条对应；id 为原版隐藏列 -->
+            <DataGrid x:Name="dgv" Style="{StaticResource QmsGrid}"
+                      MouseDoubleClick="Dgv_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="50" Visibility="Collapsed"/>
+                    <DataGridTextColumn Header="pWPS编号" Binding="{Binding pwps_no}" Width="120"/>
+                    <DataGridTextColumn Header="编制日期" Binding="{Binding create_date}" Width="100"/>
+                    <DataGridTextColumn Header="编制人" Binding="{Binding created_by}" Width="70"/>
+                    <DataGridTextColumn Header="焊接方法" Binding="{Binding welding_method_name}" Width="120"/>
+                    <DataGridTextColumn Header="接头类型" Binding="{Binding joint_type_label}" Width="150"/>
+                    <DataGridTextColumn Header="母材1" Binding="{Binding base_metal1_grade}" Width="100"/>
+                    <DataGridTextColumn Header="母材2" Binding="{Binding base_metal2_grade}" Width="100"/>
+                    <DataGridTextColumn Header="厚度(mm)" Binding="{Binding base_metal1_thickness}" Width="80"/>
+                    <DataGridTextColumn Header="状态" Binding="{Binding status}" Width="70"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

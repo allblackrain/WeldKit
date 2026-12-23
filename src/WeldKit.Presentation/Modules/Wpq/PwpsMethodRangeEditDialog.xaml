@@ -1,0 +1,128 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.PwpsMethodRangeEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="每种焊接方法的厚度覆盖范围" Width="640" Height="430"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 一行 = 一种焊接方法 + 一种填充金属类别（2026-11-05 改）。
+         范围不再手填：给该方法的焊缝金属厚度，按表6/表7 算出来，这里只做预览。
+         同方法不同类别必须分行 —— 复合板基层 Fe-1、覆层 FeT-8 常都是 SMAW。
+         复合板还多一个「层别」：基层/覆层各自的母材厚度不同，选错就会用对面那一层的厚度算范围。 -->
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="确定" Width="100" Height="35" Margin="0,0,20,0"
+                    Style="{StaticResource PrimaryBtn}" Click="BtnOK_Click" IsDefault="True"/>
+            <Button Content="取消" Width="100" Height="35"
+                    Style="{StaticResource ToolBtn}" Click="BtnCancel_Click" IsCancel="True"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Grid Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="焊接方法:" Style="{StaticResource FormLabel}"/>
+                    <ComboBox Grid.Column="1" x:Name="cmbMethod" Width="280" Style="{StaticResource FormCombo}"
+                              SelectionChanged="CmbMethod_SelectionChanged"/>
+                </Grid>
+
+                <Grid Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="填充金属类别:" Style="{StaticResource FormLabel}"/>
+                    <ComboBox Grid.Column="1" x:Name="cmbFillerClass" Width="160" IsEditable="True"
+                              Style="{StaticResource FormCombo}"/>
+                    <TextBlock Grid.Column="2" Text="（如 Fe-1 / FeT-8；同方法用两种类别时各建一行）"
+                               Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+
+                <!-- 层别只在复合板时有意义：基层行用母材1厚度 T2、覆层行用覆层厚度 T1 -->
+                <Grid x:Name="pnlLayerSide" Margin="0,3,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="层别:" Style="{StaticResource FormLabel}"/>
+                    <ComboBox Grid.Column="1" x:Name="cmbLayerSide" Width="160"
+                              Style="{StaticResource FormCombo}" SelectionChanged="CmbLayerSide_SelectionChanged"/>
+                    <TextBlock Grid.Column="2" Text="基层行按母材1厚度算，覆层行按覆层厚度 T1 算（D.2.2）"
+                               Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+
+                <Grid Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="焊缝金属厚度(mm):" Style="{StaticResource FormLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="txtWeldThickness" Width="100"
+                             Style="{StaticResource FormInput}" LostFocus="TxtWeldThickness_LostFocus"/>
+                    <TextBlock Grid.Column="2" Text="（该焊接方法分到的焊缝金属厚度，表6/表7 的输入）"
+                               Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+
+                <!-- 2026-11-13：范围由「一个框填 3 ~ 30」拆成上下限两个格子（用户要求）。
+                     两格一看就懂、也不用教人「~ 怎么写」；解析失败的可能性也没有了。
+                     PQR 与 pWPS 都在这里手改，手改后该行带 range_manual，保存/重算都跳过它。 -->
+                <TextBlock Text="适用范围（可直接修改）" FontWeight="Bold"
+                           Foreground="#0050A0" Margin="0,14,0,4"/>
+                <Grid Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="焊件母材厚度范围:" Style="{StaticResource FormLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="txtBaseMin" Width="90"
+                             Style="{StaticResource FormInput}" TextChanged="RangeBox_TextChanged"
+                             ToolTip="下限(mm)，如 3。留空或 0 = 不限"/>
+                    <TextBlock Grid.Column="2" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                    <TextBox Grid.Column="3" x:Name="txtBaseMax" Width="90"
+                             Style="{StaticResource FormInput}" TextChanged="RangeBox_TextChanged"
+                             ToolTip="上限(mm)，如 30。留空或写「不限」= 不限"/>
+                    <TextBlock Grid.Column="4" Text="mm；上限留空 = 不限"
+                               Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+                <Grid Margin="0,3,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="焊件焊缝金属范围:" Style="{StaticResource FormLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="txtWeldMin" Width="90"
+                             Style="{StaticResource FormInput}" TextChanged="RangeBox_TextChanged"
+                             ToolTip="下限(mm)，如 2。留空或 0 = 不限"/>
+                    <TextBlock Grid.Column="2" Text="~" VerticalAlignment="Center" Margin="6,0"/>
+                    <TextBox Grid.Column="3" x:Name="txtWeldMax" Width="90"
+                             Style="{StaticResource FormInput}" TextChanged="RangeBox_TextChanged"
+                             ToolTip="上限(mm)，如 40。留空或写「不限」= 不限"/>
+                    <TextBlock Grid.Column="4" Text="mm；上限留空 = 不限"
+                               Foreground="#78788C" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+
+                <TextBlock x:Name="lblHint" Text="填了焊缝金属厚度就会自动算；改上面四格则转为手工值，保存不再重算。"
+                           Foreground="#78788C" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="备注:" Style="{StaticResource FormLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="txtRemarks" Width="280" Style="{StaticResource FormInput}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>WeldKit.Presentation</RootNamespace>
+    <AssemblyName>WeldKit</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Product>WeldKit</Product>
+    <AssemblyTitle>WeldKit - 压力容器焊接工艺管理工具</AssemblyTitle>
+    <Company>WeldKit Contributors</Company>
+    <Version>1.0.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 图标作为 WPF 资源嵌入：供窗口标题栏/任务栏使用。
+         注意：必须与 ApplicationIcon 用两个不同文件名的副本，否则 ClickOnce 清单生成会报 MSB3094。 -->
+    <Resource Include="Assets\AppIconResource.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WeldKit.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WeldKit.Application\WeldKit.Application.csproj" />
+    <ProjectReference Include="..\WeldKit.Domain\WeldKit.Domain.csproj" />
+    <ProjectReference Include="..\WeldKit.Infrastructure\WeldKit.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

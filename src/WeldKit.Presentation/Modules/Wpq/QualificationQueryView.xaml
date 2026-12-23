@@ -1,0 +1,196 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.QualificationQueryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 复刻原 QualificationQueryForm：标题 + 条件区（7 行条件 + 5 个按钮 + 结果说明）+ 结果表（12 可见列 + 2 隐藏下钻列）。
+         结论行着色（2026-11-16 起由覆盖判定过程直接产出，不再按原版的关键词嗅探）：
+         OK=完全适用(绿) → IMPACT=覆盖成立但需补加冲击(黄) → PENDING=结论待人工确认(蓝) → REQUAL=需重新评定(红，当前架构无产生源，保留触发器)。 -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="📊 焊接工艺评定适用范围查询" Margin="0,0,0,8"/>
+
+            <!-- ==================== 查询条件区 ==================== -->
+            <Border DockPanel.Dock="Top" Background="#F5F7FA" Padding="10" Margin="0,0,0,8">
+                <StackPanel>
+                    <!-- 行1：焊接方法 / 评定类型 / 填充金属(+分类号) -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Style="{StaticResource FormLabel}" Text="焊接方法:"/>
+                        <ComboBox x:Name="cmbWeldMethod" Style="{StaticResource FormCombo}" Width="150"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="评定类型:" Margin="16,0,6,0"/>
+                        <ComboBox x:Name="cmbJointType" Style="{StaticResource FormCombo}" Width="140"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="填充金属:" Margin="16,0,6,0"/>
+                        <ComboBox x:Name="cmbFillerMetal" Style="{StaticResource FormCombo}" Width="190" IsEditable="True"
+                                  SelectionChanged="Fm_SelectionChanged" LostKeyboardFocus="Fm_LostKeyboardFocus"/>
+                        <TextBlock x:Name="lblFillerClass" VerticalAlignment="Center" Margin="8,0,0,0"
+                                   FontSize="12" Foreground="#008000"/>
+                    </StackPanel>
+
+                    <!-- 行2：母材1 / 母材2 / 焊件厚度 -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Style="{StaticResource FormLabel}" Text="母材1牌号:"/>
+                        <ComboBox x:Name="cmbBaseMetal1" Style="{StaticResource FormCombo}" Width="120" IsEditable="True"
+                                  SelectionChanged="BmGrade_Changed" LostKeyboardFocus="BmGrade_Changed"/>
+                        <TextBlock x:Name="lblBM1Group" VerticalAlignment="Center" Margin="6,0,0,0"
+                                   FontSize="12" Foreground="#008000"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="母材2牌号:" Margin="18,0,6,0"/>
+                        <ComboBox x:Name="cmbBaseMetal2" Style="{StaticResource FormCombo}" Width="120" IsEditable="True"
+                                  SelectionChanged="BmGrade_Changed" LostKeyboardFocus="BmGrade_Changed"/>
+                        <TextBlock x:Name="lblBM2Group" VerticalAlignment="Center" Margin="6,0,0,0"
+                                   FontSize="12" Foreground="#008000"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="焊件厚度:" Margin="18,0,6,0"/>
+                        <TextBox x:Name="txtThickness" Style="{StaticResource FormInput}" Width="90" Text="0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="mm (0=不限)" Margin="6,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- 行3：换热管直径 / 换热管壁厚 / 孔桥宽度 / 螺柱直径 -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Style="{StaticResource FormLabel}" Text="换热管直径:"/>
+                        <TextBox x:Name="txtPipeOD" Style="{StaticResource FormInput}" Width="80" Text="0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="换热管壁厚:" Margin="16,0,6,0"/>
+                        <TextBox x:Name="txtTubeWall" Style="{StaticResource FormInput}" Width="80" Text="0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="孔桥宽度:" Margin="16,0,6,0"/>
+                        <TextBox x:Name="txtBridge" Style="{StaticResource FormInput}" Width="80" Text="0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="螺柱直径:" Margin="16,0,6,0"/>
+                        <TextBox x:Name="txtStudDia" Style="{StaticResource FormInput}" Width="80" Text="0"/>
+                    </StackPanel>
+
+                    <!-- 行4：堆焊层厚度 / 热处理状态 / 焊件冲击要求 -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Style="{StaticResource FormLabel}" Text="堆焊层厚度:"/>
+                        <TextBox x:Name="txtSurfThickness" Style="{StaticResource FormInput}" Width="80" Text="0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="mm (0=不限)" Margin="6,0,6,0"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="热处理状态:" Margin="10,0,6,0"/>
+                        <ComboBox x:Name="cmbHeatTreat" Style="{StaticResource FormCombo}" Width="190"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="焊件冲击要求:" Margin="16,0,6,0"/>
+                        <ComboBox x:Name="cmbImpactReq" Style="{StaticResource FormCombo}" Width="160"/>
+                    </StackPanel>
+
+                    <!-- 行5：不锈钢-钢复合板（附录D） -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <CheckBox x:Name="chkCladPlate" Style="{StaticResource FormCheck}"
+                                  Content="不锈钢-钢复合板(D.2)" VerticalContentAlignment="Center"
+                                  Checked="CladPlate_CheckedChanged" Unchecked="CladPlate_CheckedChanged"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="覆层牌号:" Margin="16,0,6,0"/>
+                        <ComboBox x:Name="cmbCladGrade" Style="{StaticResource FormCombo}" Width="110" IsEditable="True"
+                                  SelectionChanged="CladGrade_Changed" LostKeyboardFocus="CladGrade_Changed"/>
+                        <TextBlock x:Name="lblCladKind" VerticalAlignment="Center" Margin="6,0,0,0"
+                                   FontSize="12" Foreground="#008000"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="覆层厚度(mm):" Margin="16,0,6,0"/>
+                        <TextBox x:Name="txtCladThick" Style="{StaticResource FormInput}" Width="70" Text="0"/>
+                        <!-- 原版保留但 Visible=false 的单位标签 -->
+                        <TextBlock x:Name="lblCladThickUnit" Visibility="Collapsed" Text="mm(0=不限)"/>
+                    </StackPanel>
+
+                    <!-- D.3 提示：只在勾选复合板时出现，避免干扰其他评定类型的查询 -->
+                    <TextBlock x:Name="lblCladHint" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,6"
+                               FontSize="12" Foreground="#B35C00"
+                               Text="提示：复合板接头不是只能靠复合板评定覆盖。按 D.3.2.2 可拆成两条现成评定组合 —— 基层按正文普通对接评定 + 覆层连接焊缝按第7章耐蚀堆焊评定；两条都覆盖即可，不必新做复合板评定。"/>
+
+                    <!-- 这里原先有一行「目标 pWPS」（2026-11-12 上午删除，改为纯按焊件条件查询），
+                         随后短暂加过「焊接位置」筛选又在当天下午撤掉：表5 的 P-01「改变焊接位置」
+                         对 SMAW/SAW/GMAW/GTAW/PAW 全是**次要因素**，只有螺柱焊等才是重要因素，
+                         而本厂不做螺柱焊 —— 用位置硬筛只会把本该可用的评定误排除。
+                         位置仍按原样留在 PQR/pWPS 记录里供人工查看。 -->
+
+                    <!-- 4 个按钮（查询 / 计算厚度评定范围 / 冲击试验合格指标 / 清空） -->
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="🔍 查询适用的评定记录" Width="200" Height="36"
+                                Style="{StaticResource BtnSearch}" Click="BtnQuery_Click"/>
+                        <Button Content="📐 计算厚度评定范围" Width="190" Height="36" Margin="10,0,0,0"
+                                Style="{StaticResource BtnCalc}" Click="BtnCalcRange_Click"/>
+                        <Button Content="🎯 冲击试验合格指标" Width="180" Height="36" Margin="10,0,0,0"
+                                Style="{StaticResource BtnImpact}" Click="BtnImpactCalc_Click"/>
+                        <Button Content="🧹 清空" Width="100" Height="36" Margin="10,0,0,0"
+                                Style="{StaticResource BtnClear}" Click="BtnClear_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 查询统计结论 + 条件摘要 -->
+            <TextBlock x:Name="lblResult" DockPanel.Dock="Top" Text="请设置查询条件后点击查询"
+                       FontSize="13" Foreground="#505050" TextWrapping="Wrap" Margin="0,0,0,6"/>
+
+            <!-- 结果表：12 个可见列 + 2 个隐藏下钻列（列头/列宽对应原版 FormatGeneralColumns） -->
+            <DataGrid x:Name="dgvResults" Style="{StaticResource QmsGrid}"
+                      MouseDoubleClick="DgvResults_MouseDoubleClick">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource QmsRow}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding [verdict]}" Value="REQUAL">
+                                <Setter Property="Background" Value="#FFDCDC"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding [verdict]}" Value="IMPACT">
+                                <Setter Property="Background" Value="#FFF5D2"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding [verdict]}" Value="OK">
+                                <Setter Property="Background" Value="#E1F5E1"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding [verdict]}" Value="PENDING">
+                                <Setter Property="Background" Value="#D7EBFF"/>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                    <Condition Binding="{Binding [verdict]}" Value="REQUAL"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#C3A0A0"/>
+                                <Setter Property="Foreground" Value="#1E1E1E"/>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                    <Condition Binding="{Binding [verdict]}" Value="IMPACT"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#C3B996"/>
+                                <Setter Property="Foreground" Value="#1E1E1E"/>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                    <Condition Binding="{Binding [verdict]}" Value="OK"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#A5B9A5"/>
+                                <Setter Property="Foreground" Value="#1E1E1E"/>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                    <Condition Binding="{Binding [verdict]}" Value="PENDING"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#9BAFC3"/>
+                                <Setter Property="Foreground" Value="#1E1E1E"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="评定类型" Binding="{Binding [评定类型]}" Width="150"/>
+                    <DataGridTextColumn Header="评定编号" Binding="{Binding [评定编号]}" Width="110"/>
+                    <DataGridTextColumn Header="焊接方法" Binding="{Binding [焊接方法]}" Width="150"/>
+                    <DataGridTextColumn Header="方法数" Binding="{Binding [方法数]}" Width="60"/>
+                    <DataGridTextColumn Header="焊材数" Binding="{Binding [焊材数]}" Width="60"/>
+                    <DataGridTextColumn Header="母材信息" Binding="{Binding [母材信息]}" Width="300"/>
+                    <DataGridTextColumn Header="焊材" Binding="{Binding [焊材]}" Width="120"/>
+                    <DataGridTextColumn Header="热处理状态" Binding="{Binding [热处理状态]}" Width="120"/>
+                    <DataGridTextColumn Header="母材厚度评定范围(mm)" Binding="{Binding [母材厚度评定范围]}" Width="150"/>
+                    <DataGridTextColumn Header="其他评定范围(mm)" Binding="{Binding [其他评定范围]}" Width="140"/>
+                    <DataGridTextColumn Header="覆盖依据" Binding="{Binding [覆盖依据]}" Width="230"/>
+                    <!-- 隐藏下钻列：数据来源类型 + 记录主键 -->
+                    <DataGridTextColumn Header="rec_src" Binding="{Binding [rec_src]}" Width="0" Visibility="Collapsed"/>
+                    <DataGridTextColumn Header="rec_id" Binding="{Binding [rec_id]}" Width="0" Visibility="Collapsed"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,204 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 公共样式（彩色按钮 / 表单控件）抽出到 Styles/CommonStyles.xaml，与焊工资格模块共用 -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/WeldKit;component/Styles/CommonStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--
+        焊接评定模块样式（复刻原参考实现 的视觉语义）。
+        色值取自原项目 Controls/DataGridViewHelper.cs 与 Controls/NavButton.cs：
+          深色标题/表头 #1E1E32 / #323246 · 主色 #0078D7 · 交替行 #F5F5FA
+          结论行：需重评 #FFDCDC · 增补冲击 #FFF5D2 · 待人工确认 #D7EBFF · 完全适用 #E1F5E1
+          （色值仍取自原项目；四档的含义 2026-11-16 起由覆盖判定过程直接产出，见 PqrApplicabilityService.VerdictKey）
+    -->
+
+    <!-- ==================== 左侧导航 ==================== -->
+
+    <!-- 导航按钮（复刻原 NavButton：深底白字、左对齐、选中态高亮加粗；字号按需求放大） -->
+    <Style x:Key="NavBtn" TargetType="Button">
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Background" Value="#323246" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="16,0,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#3C3C50" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#28283C" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 当前选中项（原 NavButton.SetActive(true)：#0078D7 + 加粗） -->
+    <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+        <Setter Property="Background" Value="#0078D7" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#0078D7" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ==================== 按钮 ==================== -->
+
+    <!-- 工具栏按钮 -->
+
+    <!-- 主操作按钮（实心蓝底，对应原版 Color.FromArgb(0,120,215) 的按钮） -->
+
+    <!-- 危险操作按钮（删除） -->
+
+    <!-- ==================== 彩色按钮（色值逐一取自原版 Designer 的 BackColor） ==================== -->
+
+    <!--
+        彩色按钮基样式：实心底色 + 白字。
+        悬停/按下用「半透明黑色覆盖层」实现同色系加深 —— 这样任意底色都能自动变深，
+        不必为每种颜色单独写触发器（原版按钮的 FlatAppearance 也是这个观感）。
+    -->
+
+    <!-- 搜索 / 查询（原版 0,120,215） -->
+
+    <!-- 新增 / 新建（原版 46,139,87） -->
+
+    <!-- 编辑 / 修改（原版 255,165,0） -->
+
+    <!-- 删除 / 作废（原版 220,53,69） -->
+
+    <!-- 删除（深红，原版 WpsForm 用 178,34,52） -->
+
+    <!-- 查看（原版 70,130,180） -->
+
+    <!-- 评定合格（原版 40,167,69） -->
+
+    <!-- 生成报告（原版 148,103,189） -->
+
+    <!-- 刷新（原版 100,100,120） -->
+
+    <!-- 反向查询 / 关联查询（原版 0,140,180） -->
+
+    <!-- 计算厚度评定范围（原版 46,139,87） -->
+
+    <!-- 冲击试验合格指标（原版 255,140,0） -->
+
+    <!-- 工艺因素比对（原版 120,80,200） -->
+
+    <!-- 清空（原版 108,117,125） -->
+
+    <!-- ==================== 表格 ==================== -->
+
+    <!-- 表头（原：深底 #323246 + 白字加粗 + 高 38 + 居中） -->
+    <Style x:Key="QmsColumnHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="#323246" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="BorderBrush" Value="#4A4A62" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 普通单元格（白底，去默认蓝框） -->
+    <Style x:Key="QmsCell" TargetType="DataGridCell">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 行（高 32 + 交替行 #F5F5FA + 选中蓝底白字） -->
+    <Style x:Key="QmsRow" TargetType="DataGridRow">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Style.Triggers>
+            <Trigger Property="AlternationIndex" Value="1">
+                <Setter Property="Background" Value="#F5F5FA" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="#0078D7" />
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 标准数据表（对应原 DataGridViewHelper.SetupStandardGrid） -->
+    <Style x:Key="QmsGrid" TargetType="DataGrid">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="#E6E6E6" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#E6E6E6" />
+        <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="RowHeaderWidth" Value="0" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="CanUserDeleteRows" Value="False" />
+        <Setter Property="CanUserResizeRows" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="SelectionUnit" Value="FullRow" />
+        <Setter Property="AlternationCount" Value="2" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="ColumnHeaderHeight" Value="38" />
+        <Setter Property="MinRowHeight" Value="32" />
+        <!-- 结果集可能上百行，开启行虚拟化 + 回收模式（默认虽为 True，但显式声明避免被后续改样式时关掉） -->
+        <Setter Property="EnableRowVirtualization" Value="True" />
+        <Setter Property="EnableColumnVirtualization" Value="False" />
+        <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource QmsColumnHeader}" />
+        <Setter Property="CellStyle" Value="{StaticResource QmsCell}" />
+        <Setter Property="RowStyle" Value="{StaticResource QmsRow}" />
+    </Style>
+
+    <!-- ==================== 表单 ==================== -->
+
+    <!-- 必填/强调标签（原版红字标记） -->
+
+    <!--
+        下拉框。**必须开启虚拟化**：焊接评定的下拉动辄数百项
+        （母材牌号 322 项、填充金属、PQR 列表…），WPF 的 ComboBox 弹出列表默认
+        用 StackPanel，会一次性实例化全部 ComboBoxItem —— 实测单个下拉展开 520~680ms。
+        改用 VirtualizingStackPanel + 回收模式后只创建可见项。
+    -->
+
+    <!-- 分组标题（原版 GroupBox 标题观感） -->
+
+    <!-- 页面标题（原版各页顶部 Label：14pt Bold #323246） -->
+
+</ResourceDictionary>

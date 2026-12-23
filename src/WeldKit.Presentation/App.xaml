@@ -1,0 +1,13 @@
+<Application x:Class="WeldKit.Presentation.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="App_OnStartup"
+             Exit="App_OnExit"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <!-- 全局资源（Shell 改版为功能入口卡片后，旧导航样式已移除）。
+             注意：公共样式没有挂在这里，而是由各视图在自己的 UserControl.Resources 里合并
+             Styles/CommonStyles.xaml —— 单元测试直接 new 视图时没有 Application 实例，
+             挂全局会让 StaticResource 在测试宿主里解析不到（2026-11-12 踩过）。 -->
+    </Application.Resources>
+</Application>

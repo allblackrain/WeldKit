@@ -1,0 +1,55 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.FillerMetalEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑填充金属" Width="520" Height="450"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 填充金属**分类目录**编辑框（一行 = 一个分类代号）。
+         2026-11-06 从 8 项减到 6 项：去掉了「冲击吸收能量指标」和「备注」——
+         前者是牌号级属性（在「填充金属牌号表」标签页维护，6.1.3.3 判定读的是那张表），
+         后者与「分类依据」语义重叠且 85 行全空。 -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+            <RowDefinition Height="40"/><RowDefinition Height="40"/><RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="175"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="分类代号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtClass" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="填充金属类型:" Style="{StaticResource FormLabel}"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="cmbType" Style="{StaticResource FormCombo}"/>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="标准:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtStandard" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="熔敷金属σb下限(MPa):" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="3" Grid.Column="1" x:Name="txtTensile" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="适用母材类别号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="txtApplicable" Style="{StaticResource FormInput}"/>
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="分类依据:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtBasis" Style="{StaticResource FormInput}"/>
+
+        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,14,0,0">
+            <Button Content="确定" Width="100" Height="35" Style="{StaticResource PrimaryBtn}" Click="BtnOk_Click"/>
+            <Button Content="取消" Width="100" Height="35" Margin="30,0,0,0" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

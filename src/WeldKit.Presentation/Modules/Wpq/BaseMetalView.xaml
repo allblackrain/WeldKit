@@ -1,0 +1,104 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.BaseMetalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 母材管理（原 BaseMetalForm）：2026-11-06 一张表拆成两张，页面用标签页切换。
+         · 「母材牌号」= 牌号 + 标准 + UNS + σb下限（base_metal_grades）
+         · 「分类分组」= 类别号 + 组别号（base_metal_class_groups）
+         拆的理由：类别/组别属于"分类"，牌号属于"实例"。拆之前同一组的几十个牌号
+         各抄一遍类别/组别，改一处漏一片，而 6.1.2 覆盖判定只认这两个码。 -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="🔩 母材管理 (NB/T 47014-2023 表1)" Margin="0,0,0,8"/>
+
+            <TabControl x:Name="mainTabs" Background="White" BorderThickness="0">
+                <!-- ==================== 母材牌号 ==================== -->
+                <TabItem Header="母材牌号">
+                    <DockPanel Margin="0,8,0,0">
+                        <Border DockPanel.Dock="Top" MinHeight="46">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBox x:Name="txtSearch" Width="250" Height="30" VerticalContentAlignment="Center"
+                                         FontFamily="Microsoft YaHei UI" FontSize="13" Padding="4,0"
+                                         ToolTip="输入牌号/类别号/组别号/标准/UNS 搜索..." KeyDown="TxtSearch_KeyDown"/>
+                                <Button Content="搜索" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnSearch}"
+                                        Click="BtnSearch_Click"/>
+                                <Button Content="新增" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnAdd}"
+                                        Click="BtnAdd_Click"/>
+                                <Button Content="编辑" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnEdit}"
+                                        Click="BtnEdit_Click"/>
+                                <Button Content="删除" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnDelete}"
+                                        Click="BtnDelete_Click"/>
+                                <Button Content="刷新" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnRefresh}"
+                                        Click="BtnRefresh_Click"/>
+                            </WrapPanel>
+                        </Border>
+
+                        <!-- 类别号/组别号 来自 group_id 的 JOIN，只读显示：要改分组请到「分类分组」页 -->
+                        <DataGrid x:Name="dgv" Style="{StaticResource QmsGrid}" MouseDoubleClick="Dgv_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="50" Visibility="Collapsed"/>
+                                <DataGridTextColumn Header="材料牌号" Binding="{Binding grade}" Width="140"/>
+                                <DataGridTextColumn Header="类别号" Binding="{Binding category_code}" Width="80"
+                                                    IsReadOnly="True"/>
+                                <DataGridTextColumn Header="组别号" Binding="{Binding group_code}" Width="90"
+                                                    IsReadOnly="True"/>
+                                <DataGridTextColumn Header="材料标准" Binding="{Binding standard}" Width="200"/>
+                                <DataGridTextColumn Header="UNS代号" Binding="{Binding uns}" Width="90"/>
+                                <DataGridTextColumn Header="抗拉强度下限" Binding="{Binding tensile_strength_min}" Width="110"/>
+                                <DataGridTextColumn Header="备注" Binding="{Binding remarks}" Width="150"/>
+                                <DataGridTextColumn Header="启用" Binding="{Binding is_active}" Width="50"/>
+                                <DataGridTextColumn Header="更新时间" Binding="{Binding updated_at}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- ==================== 分类分组 ==================== -->
+                <TabItem Header="分类分组">
+                    <DockPanel Margin="0,8,0,0">
+                        <Border DockPanel.Dock="Top" MinHeight="46">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBox x:Name="txtGroupSearch" Width="250" Height="30" VerticalContentAlignment="Center"
+                                         FontFamily="Microsoft YaHei UI" FontSize="13" Padding="4,0"
+                                         ToolTip="输入类别号/组别号搜索..." KeyDown="TxtGroupSearch_KeyDown"/>
+                                <Button Content="搜索" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnSearch}"
+                                        Click="BtnGroupSearch_Click"/>
+                                <Button Content="新增" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnAdd}"
+                                        Click="BtnGroupAdd_Click"/>
+                                <Button Content="编辑" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnEdit}"
+                                        Click="BtnGroupEdit_Click"/>
+                                <Button Content="删除" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnDelete}"
+                                        Click="BtnGroupDelete_Click"/>
+                                <Button Content="刷新" Width="75" Height="30" Margin="8,0,0,0" Style="{StaticResource BtnRefresh}"
+                                        Click="BtnGroupRefresh_Click"/>
+                            </WrapPanel>
+                        </Border>
+                        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,6" FontSize="11" Foreground="#7A869A" TextWrapping="Wrap"
+                                   Text="类别号/组别号是 6.1.2 母材覆盖判定的唯一依据（类别相同或组别相同才覆盖）。非铁基没有细分时组别号记「—」。组下还有牌号时不允许删除。"/>
+                        <DataGrid x:Name="dgvGroup" Style="{StaticResource QmsGrid}" MouseDoubleClick="DgvGroup_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="50" Visibility="Collapsed"/>
+                                <DataGridTextColumn Header="类别号" Binding="{Binding category_code}" Width="110"/>
+                                <DataGridTextColumn Header="组别号" Binding="{Binding group_code}" Width="130"/>
+                                <DataGridTextColumn Header="备注" Binding="{Binding remarks}" Width="240"/>
+                                <DataGridTextColumn Header="启用" Binding="{Binding is_active}" Width="50"/>
+                                <DataGridTextColumn Header="更新时间" Binding="{Binding updated_at}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </Border>
+</UserControl>

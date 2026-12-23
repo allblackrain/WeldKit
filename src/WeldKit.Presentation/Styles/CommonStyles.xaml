@@ -1,0 +1,247 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        全应用共用样式（焊接评定 / 焊工资格 两个模块共用同一套调色板）。
+        彩色按钮色值取自原参考实现 各窗体 Designer 的 BackColor：
+          搜索 #0078D7 · 新增 #2E8B57 · 编辑 #FFA500 · 删除 #DC3545 · 查看 #4682B4
+          评定合格 #28A745 · 生成报告 #9467BD · 刷新 #646478 · 反向查询 #008CB4
+          计算厚度 #2E8B57 · 冲击指标 #FF8C00 · 表5比对 #7850C8 · 清空 #6C757D
+    -->
+
+    <Style x:Key="ToolBtn" TargetType="Button">
+        <Setter Property="Background" Value="#F1F3F4" />
+        <Setter Property="Foreground" Value="#202124" />
+        <Setter Property="BorderBrush" Value="#DADCE0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#E8F0FE" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="#1A73E8" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Background" Value="#F1F3F4" />
+                            <Setter Property="Foreground" Value="#9AA0A6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ToolBtn}">
+        <Setter Property="Background" Value="#0078D7" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="2">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#005A9E" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Background" Value="#9AA0A6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource ToolBtn}">
+        <Setter Property="Foreground" Value="#C5221F" />
+    </Style>
+
+    <Style x:Key="ColorBtn" TargetType="Button">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="2">
+                        <Grid>
+                            <Border x:Name="overlay" Background="Black" Opacity="0" CornerRadius="2"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="overlay" Property="Opacity" Value="0.12"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="overlay" Property="Opacity" Value="0.24"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Background" Value="#B9BDC4"/>
+                            <Setter Property="Foreground" Value="#F2F2F2"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="BtnSearch" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#0078D7"/>
+    </Style>
+
+    <Style x:Key="BtnAdd" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#2E8B57"/>
+    </Style>
+
+    <Style x:Key="BtnEdit" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#FFA500"/>
+    </Style>
+
+    <Style x:Key="BtnDelete" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#DC3545"/>
+    </Style>
+
+    <Style x:Key="BtnDeleteDark" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#B22234"/>
+    </Style>
+
+    <Style x:Key="BtnView" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#4682B4"/>
+    </Style>
+
+    <Style x:Key="BtnQualify" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#28A745"/>
+    </Style>
+
+    <Style x:Key="BtnReport" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#9467BD"/>
+    </Style>
+
+    <Style x:Key="BtnRefresh" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#646478"/>
+    </Style>
+
+    <Style x:Key="BtnInfo" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#008CB4"/>
+    </Style>
+
+    <Style x:Key="BtnCalc" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#2E8B57"/>
+    </Style>
+
+    <Style x:Key="BtnImpact" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#FF8C00"/>
+    </Style>
+
+    <Style x:Key="BtnTable5" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#7850C8"/>
+    </Style>
+
+    <Style x:Key="BtnClear" TargetType="Button" BasedOn="{StaticResource ColorBtn}">
+        <Setter Property="Background" Value="#6C757D"/>
+    </Style>
+
+    <Style x:Key="FormLabel" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="FormLabelRequired" TargetType="TextBlock" BasedOn="{StaticResource FormLabel}">
+        <Setter Property="Foreground" Value="#C5221F" />
+    </Style>
+
+    <Style x:Key="FormInput" TargetType="TextBox">
+        <Setter Property="Height" Value="27" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="FormCombo" TargetType="ComboBox">
+        <Setter Property="Height" Value="27" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MaxDropDownHeight" Value="260" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FormCheck" TargetType="CheckBox">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#1E1E32" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#323246" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--
+        可编辑表格的「当前单元格」高亮（工艺过程卡 / BOM 管理 / CAD 导入共用）。
+
+        2026-11-12 修：原来这段样式只 Setter 了 Background，没管 Foreground ——
+        WPF 的 DataGridCell 默认模板在 IsSelected=True 时会把前景刷成
+        SystemColors.HighlightTextBrush（白），于是整行选中后再定位当前格，
+        变成「浅黄底 + 白字」，字直接看不见。
+        这里在同一个触发器里把前景压回深色；样式触发器的优先级高于模板触发器，能压住默认白字。
+
+        **只改当前格，不动整行选中**：整行仍是系统的蓝底白字（那个本来就能看清），
+        免得为了一个格子把整张表配色换掉。
+    -->
+    <Style x:Key="EditableGridCell" TargetType="DataGridCell">
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="Background" Value="#FFF3CD" />
+                <Setter Property="Foreground" Value="#1F2D3D" />
+                <Setter Property="BorderBrush" Value="#E6A23C" />
+                <Setter Property="BorderThickness" Value="2" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

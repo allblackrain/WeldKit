@@ -1,0 +1,35 @@
+<UserControl x:Class="WeldKit.Presentation.Modules.Wpq.WeldingMethodView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 复刻原 WeldingMethodForm：Padding 15 + 白底 + 顶部标题 + 数据表（双击行进入编辑） -->
+    <Border Background="White" Padding="15">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}"
+                       Text="⚡ 焊接方法管理 (NB/T 47014-2023 5.1.1)" Margin="0,0,0,10"/>
+            <DataGrid x:Name="dgv" Style="{StaticResource QmsGrid}"
+                      MouseDoubleClick="Dgv_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding id}" Width="60" Visibility="Collapsed"/>
+                    <DataGridTextColumn Header="焊接方法名称" Binding="{Binding name}" Width="180"/>
+                    <DataGridTextColumn Header="英文缩写" Binding="{Binding abbreviation}" Width="80"/>
+                    <DataGridTextColumn Header="说明" Binding="{Binding description}" Width="300"/>
+                    <DataGridTextColumn Header="对接焊缝" Binding="{Binding applicable_to_butt_weld}" Width="90"/>
+                    <DataGridTextColumn Header="角焊缝" Binding="{Binding applicable_to_fillet_weld}" Width="80"/>
+                    <DataGridTextColumn Header="堆焊" Binding="{Binding applicable_to_surfacing}" Width="70"/>
+                    <DataGridTextColumn Header="螺柱焊" Binding="{Binding applicable_to_stud_weld}" Width="80"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

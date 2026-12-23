@@ -1,0 +1,194 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 公共样式（彩色按钮 / 表单控件），与焊接评定模块共用同一套调色板 -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/WeldKit;component/Styles/CommonStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ==================== 顶部标题条 ==================== -->
+
+    <Style x:Key="WcHeader" TargetType="Border">
+        <Setter Property="Background" Value="#123B5C"/>
+        <Setter Property="Height" Value="52"/>
+    </Style>
+
+    <!-- ==================== 数据表（复刻原 DataGridView 观感） ==================== -->
+
+    <Style x:Key="WcColumnHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="#123B5C"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Padding" Value="6,0"/>
+        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="BorderBrush" Value="#2C5878"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="WcCell" TargetType="DataGridCell">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="4,0"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WcRow" TargetType="DataGridRow">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Style.Triggers>
+            <Trigger Property="AlternationIndex" Value="1">
+                <Setter Property="Background" Value="#F5F5FA"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="#0078D7"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WcGrid" TargetType="DataGrid">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="#DDD"/>
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="#E6E6E6"/>
+        <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="RowHeaderWidth" Value="0"/>
+        <Setter Property="AutoGenerateColumns" Value="False"/>
+        <Setter Property="CanUserAddRows" Value="False"/>
+        <Setter Property="CanUserResizeRows" Value="False"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="SelectionMode" Value="Single"/>
+        <Setter Property="SelectionUnit" Value="FullRow"/>
+        <Setter Property="AlternationCount" Value="2"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="EnableRowVirtualization" Value="True"/>
+        <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True"/>
+        <Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource WcColumnHeader}"/>
+        <Setter Property="CellStyle" Value="{StaticResource WcCell}"/>
+        <Setter Property="RowStyle" Value="{StaticResource WcRow}"/>
+    </Style>
+
+    <!-- ==================== 仪表盘统计卡片 ==================== -->
+
+    <Style x:Key="StatCardBorder" TargetType="Border">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#E3E6EA"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Margin" Value="0,0,12,0"/>
+        <Setter Property="Width" Value="210"/>
+        <Setter Property="Height" Value="92"/>
+    </Style>
+
+    <Style x:Key="StatCardTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="#5A6470"/>
+    </Style>
+
+    <Style x:Key="StatCardValue" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+
+    <!-- 分组标题（视图内小节标题） -->
+    <Style x:Key="WcSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="#123B5C"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <!-- 只读多行文本（查询结论 / 代号解释 / 覆盖规则速查） -->
+    <Style x:Key="WcReadOnlyText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#DDD"/>
+    </Style>
+
+    <!-- ==================== 分组下拉 / 分组复选 ==================== -->
+
+    <BooleanToVisibilityConverter x:Key="WcBoolToVis"/>
+
+    <!-- 下拉项：分组标题灰底加粗且不可选；子项左缩进（复刻原 GroupedComboBox） -->
+    <Style x:Key="WcGroupedComboItem" TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="22,4,8,4"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsGroupHeader}" Value="True">
+                <Setter Property="IsEnabled" Value="False"/>
+                <Setter Property="Background" Value="#ECECF1"/>
+                <Setter Property="Foreground" Value="#5A6470"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Padding" Value="8,4"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 复选项：分组标题为灰底标题行（无复选框）；子项带复选框（复刻原 GroupedCheckedListBox） -->
+    <DataTemplate x:Key="WcGroupedCheckItemTemplate">
+        <Border Padding="2,1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsGroupHeader}" Value="True">
+                            <Setter Property="Background" Value="#ECECF1"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal">
+                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                          VerticalAlignment="Center" Margin="6,0,0,0"
+                          Visibility="{Binding IsLeaf, Converter={StaticResource WcBoolToVis}}"/>
+                <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Margin="4,0,0,0"
+                           FontFamily="Microsoft YaHei UI" FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsGroupHeader}" Value="True">
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="#5A6470"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsLeaf}" Value="True">
+                                    <Setter Property="Padding" Value="8,0,0,0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

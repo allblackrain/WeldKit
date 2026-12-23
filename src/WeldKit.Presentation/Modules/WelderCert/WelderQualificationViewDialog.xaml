@@ -1,0 +1,63 @@
+<Window x:Class="WeldKit.Presentation.Modules.WelderCert.WelderQualificationViewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="持证项目一览" Width="1060" Height="460" MinWidth="760" MinHeight="340"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/WelderCert/WelderCertStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 复刻原 WelderQualificationViewForm：焊工信息条（顶）+ 资格表（中）+ 统计说明（表格下）+ 关闭（底） -->
+    <DockPanel Margin="12">
+        <TextBlock x:Name="lblInfo" DockPanel.Dock="Top" Height="32" VerticalAlignment="Center"
+                   Foreground="#202124" TextWrapping="Wrap"/>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Margin="0,6,0,0">
+            <Button Content="关闭" Width="100" Height="32" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnClose_Click"/>
+        </StackPanel>
+
+        <TextBlock x:Name="lblSummary" DockPanel.Dock="Bottom" Height="28" VerticalAlignment="Center"
+                   Foreground="#5F6368" TextWrapping="Wrap"/>
+
+        <DataGrid x:Name="dgv" Style="{StaticResource WcGrid}">
+            <!-- 到期状态行着色（复刻原 row.DefaultCellStyle.ForeColor） -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource WcRow}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="已过期">
+                            <Setter Property="Foreground" Value="#D93025"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="即将到期">
+                            <Setter Property="Foreground" Value="#B06000"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="项目代号" Binding="{Binding ProjectCode}" Width="*"/>
+                <DataGridTextColumn Header="焊接方法" Binding="{Binding WeldMethod}" Width="90"/>
+                <DataGridTextColumn Header="材料类别" Binding="{Binding MaterialCategory}" Width="90"/>
+                <DataGridTextColumn Header="试件位置" Binding="{Binding TestPiecePosition}" Width="80"/>
+                <DataGridTextColumn Header="衬垫" Binding="{Binding Backing}" Width="80"/>
+                <DataGridTextColumn Header="焊缝厚度" Binding="{Binding WeldThickness}" Width="85"/>
+                <DataGridTextColumn Header="外径" Binding="{Binding OuterDiameter}" Width="70"/>
+                <DataGridTextColumn Header="填充金属" Binding="{Binding FillerMetal}" Width="90"/>
+                <DataGridTextColumn Header="工艺因素" Binding="{Binding ProcessFactor}" Width="100"/>
+                <DataGridTextColumn Header="考试日期" Binding="{Binding ExamDate}" Width="95"/>
+                <DataGridTextColumn Header="发证日期" Binding="{Binding CertIssueDate}" Width="95"/>
+                <DataGridTextColumn Header="有效期至" Binding="{Binding CertExpireDate}" Width="95"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="80"/>
+                <DataGridTextColumn Header="考试结果" Binding="{Binding ExamResult}" Width="80"/>
+                <DataGridTextColumn Header="考试机构" Binding="{Binding ExamInstitution}" Width="140"/>
+                <DataGridTextColumn Header="证书编号" Binding="{Binding CertificateNo}" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

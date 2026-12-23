@@ -1,0 +1,88 @@
+<Window x:Class="WeldKit.Presentation.Shell.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WeldKit" Height="600" Width="900" MinHeight="520" MinWidth="760"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResize">
+    <Grid Background="#F4F6F9">
+        <!-- 顶部标题条 -->
+        <Grid VerticalAlignment="Top">
+            <Rectangle Height="104">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#E6081020" Offset="0"/>
+                        <GradientStop Color="#70102030" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Grid Margin="34,0,34,0" Height="104">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 应用图标（运行时取 256px 帧再缩放到 52×52，避免 WPF 直接加载 ICO 时只解出最小帧导致发虚） -->
+                <Image x:Name="LogoImage"
+                       Width="52" Height="52" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       UseLayoutRounding="True"
+                       SnapsToDevicePixels="True"/>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="WeldKit" FontSize="24" FontWeight="DemiBold"
+                               Foreground="White"/>
+                    <TextBlock Text="压力容器焊接工艺管理工具" FontSize="12.5"
+                               Foreground="#C8D4E4" Margin="0,4,0,0"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="点击下方卡片进入功能模块"
+                           FontSize="12" Foreground="#B8C4D4" VerticalAlignment="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- 功能入口卡片：白色卡片浮在背景图上（由 ShellViewModel.Modules 自动生成） -->
+        <ScrollViewer Margin="0,104,0,0" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Modules}" Margin="34,22,34,20">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Click="ModuleCard_Click" Cursor="Hand"
+                            Width="240" Height="108" Margin="0,0,16,16">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Card" Background="White" CornerRadius="10"
+                                        BorderBrush="#D9DEE4" BorderThickness="1" Padding="18">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#B0B8C4" BlurRadius="8"
+                                                          ShadowDepth="2" Opacity="0.45"/>
+                                    </Border.Effect>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ModuleName}" FontSize="19"
+                                                   FontWeight="DemiBold" Foreground="#1D2733"
+                                                   HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="12.5"
+                                                   Foreground="#7A8794" Margin="0,9,0,0"
+                                                   HorizontalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Card" Property="Background" Value="#F2F7FF"/>
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="#8FB4E8"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Card" Property="Background" Value="#E4EEFC"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Window>

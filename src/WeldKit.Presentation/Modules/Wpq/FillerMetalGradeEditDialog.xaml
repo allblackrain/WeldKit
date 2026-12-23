@@ -1,0 +1,123 @@
+<Window x:Class="WeldKit.Presentation.Modules.Wpq.FillerMetalGradeEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑填充金属牌号" Width="780" Height="760"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WeldKit;component/Modules/Wpq/WpqStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- 2026-11-16 第三次：牌号下挂两张**平级**明细清单，不嵌套。
+         ① 标准型号（标准 / 标准型号）—— 只回答"这串字是谁"：录入 PQR/pWPS 敲 E5015 或 J507
+            都解析到本牌号、拿同一个分类代号。
+         ② 冲击条件（试验温度 / 冲击吸收能量）—— **熔敷金属本身的属性**：J507 的熔敷金属既能过
+            -20℃/47J 也能过 -46℃/27J，与它按 GB/T 5117 叫 E5015 还是按 AWS A5.1 叫 E7015 无关。
+         早先把两组信息塞在同一行，隐含"一个型号对一组条件"的错误前提 —— 一个型号有三组冲击条件
+         就得重复录三遍型号，改一次漏两次。所以这里是两个标签页，而不是"每个型号下面挂条件"。 -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/><RowDefinition Height="36"/><RowDefinition Height="36"/>
+            <RowDefinition Height="36"/><RowDefinition Height="36"/><RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="商业牌号:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtGrade" Style="{StaticResource FormInput}"
+                 ToolTip="可留空：只有标准型号、没有商业牌号的焊材（如只写 GB/T 5117 E5015），留空后在下方明细里填标准型号即可。&#10;焊丝-焊剂组合请用 + 连接焊丝与焊剂，如 H08A+HJ431；不要用 / 或空格分隔，否则录入 PQR/pWPS 时解析不到。"/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="填充金属类型:" Style="{StaticResource FormLabel}"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="cmbType" Style="{StaticResource FormCombo}"/>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="分类代号 *:" Style="{StaticResource FormLabel}"/>
+        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="cmbCode" Style="{StaticResource FormCombo}"
+                  IsTextSearchEnabled="True"
+                  ToolTip="取自「填充金属类别」页（NB/T 47014-2023 表2~表4）。下拉里没有就先到该页新增一个。"/>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="药皮类型(钛型/碱性……):" Style="{StaticResource FormLabel}"/>
+        <!-- 可编辑下拉：常用值直接选（避免"碱性药皮""碱性"两种写法），冷门值照样能敲。
+             6.1.3.3 判的是「碱性药皮 → 非碱性药皮」，取值必须能收敛，所以不给纯文本框。 -->
+        <ComboBox Grid.Row="3" Grid.Column="1" x:Name="cmbCoating" Style="{StaticResource FormCombo}"
+                  IsEditable="True" IsTextSearchEnabled="True"
+                  ToolTip="碱性焊条：碱性 / 低氢钠型 / 低氢钾型 / 铁粉低氢型；酸性焊条：钛型 / 钛钙型 / 金红石 / 氧化铁型 / 纤维素型。&#10;6.1.3.3 的补加因素只认「碱性 → 非碱性」，填错会静默漏判。"/>
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="焊剂制造方法:" Style="{StaticResource FormLabel}"/>
+        <ComboBox Grid.Row="4" Grid.Column="1" x:Name="cmbFlux" Style="{StaticResource FormCombo}"/>
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="备注:" Style="{StaticResource FormLabel}"/>
+        <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtRemarks" Style="{StaticResource FormInput}"/>
+
+        <!-- ==================== 两张平级明细清单 ==================== -->
+        <TabControl Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,10,0,0"
+                    Background="White" BorderBrush="#D9DEE7">
+
+            <TabItem Header="标准型号">
+                <DockPanel Margin="8,8,8,8">
+                    <TextBlock DockPanel.Dock="Top" FontSize="11" Foreground="#5A5A6E" TextWrapping="Wrap"
+                               Text="一个牌号可有多套标准与型号，例如 J507 = 「GB/T 5117 E5015」= 「AWS A5.1 E7015」。录入 PQR/pWPS 时填牌号或任一型号都能解析到本牌号、拿同一个分类代号。"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,6,0,6">
+                        <Button Content="＋ 添加型号" Width="115" Height="30" Style="{StaticResource ToolBtn}"
+                                Click="BtnAddStandard_Click"/>
+                        <Button Content="－ 删除选中" Width="115" Height="30" Margin="8,0,0,0" Style="{StaticResource ToolBtn}"
+                                Click="BtnDelStandard_Click"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgvStandards"
+                              Style="{StaticResource QmsGrid}"
+                              IsReadOnly="False"
+                              AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              HeadersVisibility="Column" RowHeight="28" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="标准" Binding="{Binding Standard}" Width="260"/>
+                            <DataGridTextColumn Header="标准型号" Binding="{Binding StandardModel}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="冲击条件">
+                <DockPanel Margin="8,8,8,8">
+                    <TextBlock DockPanel.Dock="Top" FontSize="11" Foreground="#5A5A6E" TextWrapping="Wrap"
+                               Text="冲击是熔敷金属本身的属性，与按哪套标准称呼它无关，所以单独一列清单：一个牌号可有多组「试验温度 → 冲击吸收能量」，例如 -20℃/47J 与 -46℃/27J。6.1.3.3 的比较值取其中最低的冲击功。"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,6,0,6">
+                        <Button Content="＋ 添加条件" Width="115" Height="30" Style="{StaticResource ToolBtn}"
+                                Click="BtnAddImpact_Click"/>
+                        <Button Content="－ 删除选中" Width="115" Height="30" Margin="8,0,0,0" Style="{StaticResource ToolBtn}"
+                                Click="BtnDelImpact_Click"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgvImpacts"
+                              Style="{StaticResource QmsGrid}"
+                              IsReadOnly="False"
+                              AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              HeadersVisibility="Column" RowHeight="28" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="试验温度(℃)" Binding="{Binding TestTemperature}" Width="180"/>
+                            <DataGridTextColumn Header="冲击吸收能量 KV2(J)" Binding="{Binding ImpactEnergy}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- 内置填写说明 -->
+        <TextBlock Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                   FontFamily="Microsoft YaHei UI" FontSize="11" Foreground="#5A5A6E" TextWrapping="Wrap"
+                   Text="说明：分类代号为必填，从「填充金属类别」页的下拉里选（FeT-1-2 = 类别代号 FeT + 组别号 1-2）。解析时直接采用该值，不再做通配模板正则推导。&#10;商业牌号可留空 —— 只有标准型号、没有商业牌号的焊材（如只写 GB/T 5117 E5015）留空即可，在「标准型号」页填上型号就能被解析到；牌号与标准型号至少要有一个。&#10;冲击条件取该牌号全部条件里的最低冲击功参与 6.1.3.3「低冲击指标替代」判定：同一牌号跨温度永远不会被判成指标降低，但不同牌号之间可能漏判，漏判由评定查询的「待人工确认」行着色兜底。&#10;焊丝-焊剂组合：商业牌号/型号用 + 连接焊丝与焊剂（如 H08A+HJ431），不要用 / 或空格分隔，否则录入 PQR/pWPS 时解析不到。"/>
+
+        <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,12,0,0">
+            <Button Content="确定" Width="100" Height="35" Style="{StaticResource PrimaryBtn}" Click="BtnOk_Click"/>
+            <Button Content="取消" Width="100" Height="35" Margin="40,0,0,0" Style="{StaticResource ToolBtn}"
+                    IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
